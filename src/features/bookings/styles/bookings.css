@@ -1935,3 +1935,20 @@
     min-height: 44px;
   }
 }
+
+/* Localhost only: the "Fill sample data" button (see lib/local-dev.js). */
+.gb-dev-fill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border: 1px dashed currentColor;
+  border-radius: 10px;
+  opacity: 0.9;
+}
+.gb-dev-fill .gb-fine {
+  margin: 0;
+  flex: 1 1 240px;
+}

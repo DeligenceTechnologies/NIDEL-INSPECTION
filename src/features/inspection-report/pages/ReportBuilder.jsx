@@ -92,16 +92,17 @@ import { isComputer } from "../model/device.js";
 import { uuid } from "../../../lib/uuid.js";
 import { downloadFile, openPendingTab } from "../../../lib/new-tab.js";
 import { quietly } from "../../../lib/logger.js";
+import { showTestTools } from "../../../lib/local-dev.js";
 
 const SECTION_DELAY = 1000;
 const PLAN_DELAY = 1200;
 const LINK_REFRESH = 50 * 60 * 1000;
 // How long a PDF opened with "See basic report" stays available in its tab.
 const PDF_LINK_LIFETIME = 5 * 60 * 1000;
-// "Replace with test data" exists only with npm run dev (not in the live site's build).
-const loadTestData = import.meta.env.DEV
-  ? () => import("../dev/test-data.js")
-  : null;
+// "Replace with test data" shows only on this computer (localhost), for every
+// inspector; on the live site it never appears and its data is never downloaded.
+const testTools = showTestTools();
+const loadTestData = testTools ? () => import("../dev/test-data.js") : null;
 
 function useWideScreen() {
   const query = "(min-width: 1024px)";
@@ -1084,13 +1085,13 @@ export default function ReportBuilder({
           </p>
         </div>
         <div className="rb-actions">
-          {import.meta.env.DEV && (
+          {testTools && (
             <button
               type="button"
               className="rb-dev-fill"
               onClick={fillTestData}
               disabled={Boolean(testFill) || !draft}
-              title="Only on your computer (npm run dev): replaces the whole report with test data and 5 to 6 photos per section, for trying the AI and the PDFs."
+              title="Only on localhost: replaces the whole report with test data and 5 to 6 photos per section, for trying the AI and the PDFs."
             >
               <FlaskConical size={15} aria-hidden="true" />{" "}
               {testFill || "Replace with test data"}

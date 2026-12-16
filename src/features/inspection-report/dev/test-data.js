@@ -1,6 +1,7 @@
 /*
-TEST DATA (development only): the "Replace with test data" button on the report page.
-It appears only with `npm run dev` and is left out of the live site's build.
+TEST DATA (localhost only): the "Replace with test data" button on the report page,
+and the photos for "Fill sample data" on the booking form (listingPhotos).
+They appear only on this computer (see lib/local-dev.js), never on the live site.
 - testReport: for EVERY section, a realistic and consistent entry: rating, every
   checklist answer, comments, notes, and for Marginal/Defective items a recommendation
   and urgency. It replaces what the report had.
@@ -1266,4 +1267,23 @@ export async function testPhotos(spec, used = new Set()) {
       { type: p.blob.type || "image/jpeg" },
     ),
   }));
+}
+
+// Photos a client would attach to a booking request: the front of the house and a
+// few rooms or problems from the listing. Real photos, like testPhotos.
+export function listingPhotos(count = 4) {
+  return testPhotos({
+    title: "Listing photo",
+    count,
+    files: [
+      ["Bigger single-family home.jpg", "Listing photo - front of the house"],
+      ["Kitchen with island.jpg", "Listing photo - kitchen"],
+      ["Living Room 1 (2098584527).jpg", "Listing photo - living room"],
+      ["Damaged shingles.jpg", "Roof - curling shingles seen from the street"],
+      [
+        "Secondary efflorescence 1 of 2.jpg",
+        "Basement wall - white marks near the old leak",
+      ],
+    ],
+  });
 }

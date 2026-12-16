@@ -17,6 +17,7 @@ import {
   ChevronRight,
   CircleAlert,
   FileText,
+  FlaskConical,
   Paperclip,
   X,
 } from "lucide-react";
@@ -47,6 +48,11 @@ import {
 } from "../../inspector-profile/inspector-model.js";
 import { whenLabel } from "../../inspector-workspace/workspace-model.js";
 import { uuid } from "../../../lib/uuid.js";
+import { showTestTools } from "../../../lib/local-dev.js";
+
+// "Fill sample data" shows only on this computer (localhost), for every guest;
+// on the live site it never appears and its data is never downloaded.
+const testTools = showTestTools();
 
 const draftKey = (id) => "nidel.booking." + id;
 const WEEKDAYS = [
@@ -246,7 +252,9 @@ export default function GuestBookingPage({
     [busy, setBusy] = useState(false),
     [sendError, setSendError] = useState(""),
     [sent, setSent] = useState(null),
-    [uploads, setUploads] = useState({});
+    [uploads, setUploads] = useState({}),
+    [filling, setFilling] = useState(""),
+    [sampleNote, setSampleNote] = useState("");
   const requestId = useRef(null);
   const panel = useRef(null);
 
@@ -355,6 +363,57 @@ export default function GuestBookingPage({
       }
     }
     setFiles((f) => [...f, ...added]);
+  }
+  // Localhost only: every step filled in with a believable client, address, time,
+  // notes and real listing photos, to practise the booking without typing.
+  async function fillSample() {
+    if (!testTools || filling) return;
+    setFilling("Filling the form…");
+    setSampleNote("");
+    try {
+      const [{ sampleDetails, sampleDay }, { listingPhotos }] =
+        await Promise.all([
+          import("../dev/sample-booking.js"),
+          import("../../inspection-report/dev/test-data.js"),
+        ]);
+      const details = sampleDetails(p, d);
+      const date = await sampleDay({
+        api,
+        id,
+        timezone: d.timezone,
+        schedule: p.schedule,
+        weekdays: WEEKDAYS,
+      });
+      const day = WEEKDAYS[new Date(date + "T12:00:00Z").getUTCDay()];
+      const time =
+        startTimes(p.schedule?.[day], Number(d.duration) || 3)[0] || "10:00";
+      const deadline = new Date(date + "T12:00:00Z");
+      deadline.setUTCDate(deadline.getUTCDate() + 7);
+      setD((x) => ({
+        ...x,
+        ...details,
+        date,
+        time,
+        deadline: deadline.toISOString().slice(0, 10),
+      }));
+      setErrors({});
+      setFilling("Adding listing photos…");
+      const photos = await listingPhotos(4);
+      setFiles(
+        photos.map((ph) => ({ id: uuid(), file: ph.file, label: ph.caption })),
+      );
+      setFileError("");
+      const drawn = photos.filter((ph) => !ph.real).length;
+      setSampleNote(
+        `Sample data added to all 4 steps, with ${photos.length} photos` +
+          (drawn ? ` (${drawn} drawn; real photos didn't download)` : "") +
+          ". Change anything you like, then go through the steps and send.",
+      );
+    } catch (e) {
+      setSampleNote("Couldn't add sample data: " + (e?.message || e));
+    } finally {
+      setFilling("");
+    }
   }
   async function send() {
     for (let s = 0; s < 3; s++) {
@@ -972,6 +1031,25 @@ export default function GuestBookingPage({
             <strong>{p.name}</strong>
           </p>
         </a>
+        {testTools && (
+          <div className="gb-dev-fill">
+            <button
+              type="button"
+              className="n-btn is-secondary is-small"
+              onClick={fillSample}
+              disabled={Boolean(filling)}
+              title="Only on localhost: fills every step with a sample client, address, time, notes and real listing photos."
+            >
+              <FlaskConical size={16} aria-hidden="true" />{" "}
+              {filling || "Fill sample data"}
+            </button>
+            {sampleNote && (
+              <p className="gb-fine" role="status">
+                {sampleNote}
+              </p>
+            )}
+          </div>
+        )}
         <div className="gb-progress">
           <p>
             Step {step} of 4 <span>· {BOOKING_STEPS[step - 1]}</span>
