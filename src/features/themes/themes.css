@@ -1,9 +1,5 @@
-/* COLOUR THEMES: the themed colours of the whole platform and the theme list
-(ThemeMenu.jsx) shown under "Change theme" in the profile menu.
-The line below is replaced during the build by theme-css-plugin.js; see that
-file for how it works. Colours below are normal NiDel colours, so they follow
-the theme too. */
-@nidel-theme-colours;
+/* THEME PICKER (ThemeMenu.jsx), shown under "Change theme" in the profile
+menu. The themes themselves are the tokens in styles/nidel.css. */
 
 .theme-picker [role="radiogroup"] {
   display: grid;
@@ -15,10 +11,11 @@ the theme too. */
   justify-content: flex-start;
   gap: 12px;
   width: 100%;
+  min-height: 52px;
   padding: 9px 10px;
   margin: 0;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: none;
   color: inherit;
   font: inherit;
@@ -27,14 +24,14 @@ the theme too. */
   cursor: pointer;
 }
 .theme-picker .theme-picker-option:hover {
-  background: #f3f6ed;
+  background: var(--surface-2);
 }
 .theme-picker .theme-picker-option[aria-checked="true"] {
-  border-color: #d7e4c8;
-  background: #f4f8ee;
+  border-color: var(--brand-soft-2);
+  background: var(--brand-tint);
 }
 .theme-picker .theme-picker-option:focus-visible {
-  outline: 2px solid #719846;
+  outline: 2px solid var(--brand-mid);
   outline-offset: 1px;
 }
 .theme-picker .theme-picker-swatch {
@@ -44,9 +41,9 @@ the theme too. */
 .theme-picker .theme-picker-swatch i {
   width: 18px;
   height: 18px;
-  border: 2px solid #fff;
+  border: 2px solid var(--surface);
   border-radius: 50%;
-  box-shadow: 0 0 0 1px #d4ddd2;
+  box-shadow: 0 0 0 1px var(--border-strong);
 }
 .theme-picker .theme-picker-swatch i + i {
   margin-left: -6px;
@@ -61,23 +58,23 @@ the theme too. */
   font-weight: 600;
 }
 .theme-picker .theme-picker-text em {
-  color: #607068;
+  color: var(--text-3);
   font-style: normal;
   font-weight: 400;
 }
 .theme-picker .theme-picker-text span {
-  color: #607068;
-  font-size: 12px;
+  color: var(--text-3);
+  font-size: 13px;
 }
 .theme-picker .theme-picker-check {
   flex-shrink: 0;
-  color: #284c39;
+  color: var(--brand);
 }
 .theme-picker .theme-picker-note {
   margin-top: 6px;
   padding: 10px 10px 4px;
-  border-top: 1px solid #edf1ea;
-  color: #607068;
-  font-size: 11.5px;
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: 12px;
   line-height: 1.5;
 }

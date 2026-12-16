@@ -66,7 +66,7 @@ export default function InspectorReviews({ api, onChange }) {
           ? next.reply
             ? "Reply posted. It shows under the review on your public profile."
             : "Reply removed."
-          : "Thanks. NiDel will look at this review. It stays visible until then.",
+          : "Thanks. NIDEL will look at this review. It stays visible until then.",
       );
       setOpen(null);
     } catch (e) {
@@ -145,10 +145,10 @@ export default function InspectorReviews({ api, onChange }) {
                 </span>
                 <span className="rv-chips">
                   {r.hidden && (
-                    <span className="rv-chip is-hidden">Hidden by NiDel</span>
+                    <span className="rv-chip is-hidden">Hidden by NIDEL</span>
                   )}
                   {r.reported_at && !r.hidden && (
-                    <span className="rv-chip">Reported to NiDel</span>
+                    <span className="rv-chip">Reported to NIDEL</span>
                   )}
                   {!r.reply && !r.hidden && (
                     <span className="rv-chip is-new">New · needs reply</span>
@@ -173,7 +173,7 @@ export default function InspectorReviews({ api, onChange }) {
                     <span>
                       {open.kind === "reply"
                         ? "Your public reply"
-                        : "Why should NiDel look at this review?"}
+                        : "Why should NIDEL look at this review?"}
                     </span>
                     <textarea
                       rows={3}
@@ -190,7 +190,7 @@ export default function InspectorReviews({ api, onChange }) {
                     <small>
                       {open.kind === "reply"
                         ? "Shown on your public profile under the review."
-                        : "Only NiDel sees this. The review stays visible until NiDel decides."}
+                        : "Only NIDEL sees this. The review stays visible until NIDEL decides."}
                     </small>
                   </label>
                   <div className="rv-actions">

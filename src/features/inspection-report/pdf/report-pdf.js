@@ -26,12 +26,13 @@ const W = 612,
   M = 48,
   CONTENT = W - 2 * M,
   BOTTOM = H - 64;
+// Blueprint colours (styles/nidel.css): navy ink and hairlines.
 const C = {
-  ink: [38, 56, 46],
-  muted: [104, 119, 109],
-  line: [223, 230, 218],
-  brand: [40, 76, 57],
-  soft: [238, 245, 239],
+  ink: [26, 27, 33],
+  muted: [93, 95, 107],
+  line: [220, 220, 230],
+  brand: [0, 35, 111],
+  soft: [238, 241, 255],
   white: [255, 255, 255],
   pass: [47, 122, 75],
   passBg: [231, 244, 235],
@@ -39,8 +40,8 @@ const C = {
   marginalBg: [253, 243, 225],
   defective: [163, 48, 31],
   defectiveBg: [253, 236, 234],
-  ni: [75, 86, 80],
-  niBg: [238, 241, 238],
+  ni: [68, 70, 81],
+  niBg: [238, 237, 244],
 };
 const RATING_COLORS = {
   pass: [C.pass, C.passBg],

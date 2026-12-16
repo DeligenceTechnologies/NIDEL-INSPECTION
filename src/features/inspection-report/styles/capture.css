@@ -9,7 +9,7 @@ Large touch targets (at least 44 px) for use on site, including with gloves. */
 }
 body:has(.cap-page),
 body:has(.cap-camera) {
-  background: #f7f8f3;
+  background: #ffffff;
 }
 .cap-center {
   display: flex;
@@ -31,10 +31,10 @@ body:has(.cap-camera) {
   align-items: center;
   gap: 8px;
   padding: 8px 0 10px;
-  background: #f7f8f3;
+  background: #ffffff;
 }
 .cap-bar h1 {
-  font-size: 21px !important;
+  font-size: 17px !important;
   letter-spacing: -0.3px !important;
   margin: 0 !important;
 }
@@ -75,7 +75,7 @@ body:has(.cap-camera) {
   max-width: 320px;
   min-height: 52px;
   font-size: 16px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   white-space: nowrap;
   padding: 0 12px;
 }
@@ -181,8 +181,8 @@ body:has(.cap-camera) {
   padding: 0 20px;
   border-radius: 999px;
   background: #fff;
-  color: #1d3b2b;
-  font-weight: 700;
+  color: var(--success);
+  font-weight: 600;
   font-size: 16px;
   flex: none;
 }
@@ -208,7 +208,7 @@ body:has(.cap-camera) {
   position: relative;
   width: 58px;
   height: 58px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: rgba(255, 255, 255, 0.18) !important;
   border: 2px solid #fff !important;
   color: #fff;
@@ -219,7 +219,7 @@ body:has(.cap-camera) {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 10px;
+  border-radius: var(--radius);
 }
 .cap-count:disabled {
   opacity: 0.8;
@@ -233,8 +233,8 @@ body:has(.cap-camera) {
   height: 26px;
   border-radius: 999px;
   background: #e7a73c;
-  color: #1b1b1b;
-  font-weight: 800;
+  color: var(--text);
+  font-weight: 650;
   font-size: 14px;
   display: inline-flex;
   align-items: center;
@@ -280,7 +280,7 @@ body:has(.cap-camera) {
   gap: 14px;
   padding: 100px 28px 160px;
   text-align: center;
-  background: #121a16;
+  background: var(--text);
 }
 .cap-camera-error p {
   max-width: 340px;
@@ -290,10 +290,10 @@ body:has(.cap-camera) {
 .cap-light-button {
   min-height: 50px;
   padding: 0 22px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: #fff;
-  color: #1d3b2b;
-  font-weight: 700;
+  color: var(--text);
+  font-weight: 600;
 }
 
 /* Photo review */
@@ -318,9 +318,9 @@ body:has(.cap-camera) {
 .cap-grid li {
   position: relative;
   aspect-ratio: 1;
-  border-radius: 12px;
+  border-radius: var(--radius);
   overflow: hidden;
-  background: #e8ede4;
+  background: var(--bg);
 }
 .cap-grid li.is-failed {
   outline: 2px solid var(--rb-defective-line);
@@ -352,7 +352,7 @@ body:has(.cap-camera) {
   background: rgba(255, 255, 255, 0.92);
   color: var(--rb-brand);
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   border-radius: 999px;
   padding: 2px 8px;
 }
@@ -366,7 +366,7 @@ body:has(.cap-camera) {
   gap: 8px;
   overflow-x: auto;
   scrollbar-width: thin;
-  scrollbar-color: #cfd8cb transparent;
+  scrollbar-color: var(--border) transparent;
   padding: 2px 0 10px;
   scroll-snap-type: x mandatory;
 }
@@ -374,9 +374,9 @@ body:has(.cap-camera) {
   flex: none;
   width: 84px;
   height: 84px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   overflow: hidden;
-  background: #e8ede4;
+  background: var(--bg);
   scroll-snap-align: start;
 }
 .cap-strip img {
@@ -417,11 +417,11 @@ body:has(.cap-camera) {
 .rb-root .cap-own input {
   min-height: 50px;
   font-size: 16px;
-  border-radius: 12px;
+  border-radius: var(--radius);
 }
 .rb-root .cap-own button {
   min-height: 50px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   flex: none;
 }
 
@@ -436,7 +436,7 @@ body:has(.cap-camera) {
   min-height: 56px;
   justify-content: flex-start;
   font-size: 16px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   padding: 0 18px;
 }
 
@@ -466,7 +466,7 @@ body:has(.cap-camera) {
   justify-content: flex-start;
   gap: 12px;
   text-align: left;
-  border-radius: 12px;
+  border-radius: var(--radius);
   padding: 10px 14px;
   font-weight: 500;
 }
@@ -481,7 +481,7 @@ body:has(.cap-camera) {
 }
 .cap-row > svg:first-child {
   flex: none;
-  color: #b5beb8;
+  color: var(--text-3);
 }
 .cap-row.is-done > svg:first-child {
   color: var(--rb-pass);
@@ -500,7 +500,7 @@ body:has(.cap-camera) {
 }
 .cap-finish h1 {
   color: var(--rb-ink);
-  font-size: 26px;
+  font-size: 22px;
 }
 .cap-finish > p {
   max-width: 420px;
@@ -509,10 +509,10 @@ body:has(.cap-camera) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: #fdf6e8;
+  background: var(--surface-2);
   color: var(--rb-marginal) !important;
   border: 1px solid #f0dbb1;
-  border-radius: 12px;
+  border-radius: var(--radius);
   padding: 10px 14px;
   font-size: 14px;
   text-align: left;
@@ -528,7 +528,7 @@ body:has(.cap-camera) {
 .rb-root .cap-finish-actions button {
   min-height: 52px;
   font-size: 16px;
-  border-radius: 12px;
+  border-radius: var(--radius);
 }
 .rb-root .cap-finish-actions .rb-back {
   justify-content: center;
@@ -576,7 +576,7 @@ body:has(.cap-camera) {
 .rb-plan-category {
   background: #fff;
   border: 1px solid var(--rb-line);
-  border-radius: 12px;
+  border-radius: var(--radius);
   padding: 6px 8px;
   position: relative;
 }
@@ -586,7 +586,7 @@ body:has(.cap-camera) {
 .rb-plan-category.is-dragging,
 .rb-plan-section.is-dragging {
   z-index: 3;
-  box-shadow: 0 12px 30px rgba(20, 40, 30, 0.22);
+  box-shadow: 0 12px 30px #17181a38;
   opacity: 0.96;
 }
 .rb-plan-row {
@@ -597,7 +597,7 @@ body:has(.cap-camera) {
 .rb-root .rb-handle {
   border: 0;
   background: transparent;
-  color: #8a968f;
+  color: var(--text-3);
   padding: 8px 4px;
   cursor: grab;
   touch-action: none;
@@ -613,7 +613,7 @@ body:has(.cap-camera) {
   background: var(--rb-brand);
   color: #fff;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -665,9 +665,9 @@ body:has(.cap-camera) {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: #fafbf8;
-  border: 1px solid #edf1ea;
-  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 2px 6px;
 }
 .rb-plan-section.is-off {
@@ -691,7 +691,7 @@ body:has(.cap-camera) {
   gap: 6px;
 }
 .rb-tag.is-info {
-  background: #e6effb;
+  background: var(--bg);
   color: #2b5592;
 }
 .rb-plan-category .rb-inline-add {
@@ -726,7 +726,7 @@ body:has(.cap-camera) {
   text-align: left;
   gap: 8px;
   padding: 20px;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   border: 1.5px solid var(--rb-line);
   min-height: 170px;
   font-weight: 400;
@@ -745,7 +745,7 @@ body:has(.cap-camera) {
 .rb-mode-icon {
   width: 48px;
   height: 48px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: #fff;
   color: var(--rb-brand);
   display: inline-flex;

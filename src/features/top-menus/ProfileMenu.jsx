@@ -1,7 +1,7 @@
 /*
 PROFILE MENU: the round profile button in the top-right corner. It opens a
 menu with the person's name and three choices:
-- Change theme: the colour themes (features/themes), saved in this browser.
+- Change theme: Blueprint blue or Brick red (features/themes), saved in this browser.
 - Email alerts: which emails NiDel sends (features/notifications).
 - Log out (only where the page passes onLogout).
 */

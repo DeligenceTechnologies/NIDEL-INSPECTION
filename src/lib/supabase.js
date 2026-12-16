@@ -43,10 +43,19 @@ export async function api(path, data) {
 export function watchAccount(onChange) {
   if (!supabase) return () => {};
   // Defer queries until the Auth callback releases its lock.
-  let timer;
+  // Only when the signed-in person changes: the first restore is done by the
+  // caller, and token refreshes (hourly, and when the tab comes back) change nothing.
+  let timer, last;
   const {
     data: { subscription },
-  } = supabase.auth.onAuthStateChange(() => {
+  } = supabase.auth.onAuthStateChange((event, session) => {
+    const id = session?.user?.id || null;
+    if (event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") {
+      last = id;
+      return;
+    }
+    if (event !== "USER_UPDATED" && id === last) return;
+    last = id;
     clearTimeout(timer);
     timer = setTimeout(onChange, 0);
   });

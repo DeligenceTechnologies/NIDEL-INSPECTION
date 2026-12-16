@@ -157,7 +157,11 @@ export function RequestSupportingData({
           <h3>
             <FileText size={18} /> Client documents & images
           </h3>
-          <button disabled={busy} onClick={() => run(load)}>
+          <button
+            className="n-btn is-ghost is-small"
+            disabled={busy}
+            onClick={() => run(load)}
+          >
             Refresh files & details
           </button>
         </header>
@@ -181,6 +185,7 @@ export function RequestSupportingData({
                 </small>
               </div>
               <button
+                className="n-btn is-secondary is-small"
                 disabled={busy}
                 onClick={() =>
                   run(async () =>

@@ -1,17 +1,15 @@
 /*
-PUBLIC INSPECTOR PAGE (/inspectors/<id>): the shareable profile clients see,
-with a link to book that inspector.
+PUBLIC INSPECTOR PAGE (/inspectors/<id>): the booking page an inspector
+shares. Anyone can open it and book, without an account.
 */
 import "../styles/bookings.css";
 import React, { useEffect, useState } from "react";
-import { ArrowRight } from "lucide-react";
 import { bookingError } from "../services/booking-service.js";
 import { ProfessionalProfile } from "../components/PublicProfile.jsx";
-import { ErrorNotice } from "../components/ui.jsx";
-import InspectorSummary from "../components/InspectorSummary.jsx";
+import PublicFrame from "../components/PublicFrame.jsx";
 import { service } from "../services/api.js";
 
-export default function PublicInspector({ id }) {
+export default function PublicInspector({ id, navigate }) {
   const [record, setRecord] = useState(null),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(true);
@@ -19,41 +17,42 @@ export default function PublicInspector({ id }) {
     let live = true;
     service
       .directory(id)
-      .then((rows) => {
-        if (live) setRecord(rows?.[0] || null);
-      })
-      .catch((e) => {
-        if (live) setError(bookingError(e));
-      })
-      .finally(() => {
-        if (live) setLoading(false);
-      });
+      .then((rows) => live && setRecord(rows?.[0] || null))
+      .catch((e) => live && setError(bookingError(e)))
+      .finally(() => live && setLoading(false));
     return () => {
       live = false;
     };
   }, [id]);
-  if (record) return <ProfessionalProfile record={record} />;
+  if (record)
+    return (
+      <ProfessionalProfile
+        record={record}
+        onBook={navigate ? () => navigate(`/inspectors/${id}/book`) : undefined}
+      />
+    );
   return (
-    <main className="bk-public">
-      <a href="/">NIDEL INSPECT</a>
-      <article className="bk-panel">
-        <ErrorNotice error={error} />
+    <PublicFrame>
+      <main className="pp">
         {loading ? (
-          <p>Loading profile…</p>
-        ) : record ? (
-          <>
-            <InspectorSummary inspector={record} />
-            <a
-              className="bk-primary"
-              href={"/dashboard/client?inspector=" + encodeURIComponent(id)}
-            >
-              Find a time with this inspector <ArrowRight size={18} />
-            </a>
-          </>
+          <div className="pp-card" role="status" aria-label="Loading">
+            <span className="n-skeleton" style={{ height: 96 }} />
+            <span className="n-skeleton" style={{ height: 48 }} />
+          </div>
         ) : (
-          !error && <h1>This profile is not published.</h1>
+          <div className="n-empty">
+            <h3>
+              {error
+                ? "This page didn't load"
+                : "This booking page isn't available"}
+            </h3>
+            <p>
+              {error ||
+                "The inspector may have paused their page. Check the link they sent you, or contact them directly."}
+            </p>
+          </div>
         )}
-      </article>
-    </main>
+      </main>
+    </PublicFrame>
   );
 }

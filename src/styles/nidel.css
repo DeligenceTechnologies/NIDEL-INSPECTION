@@ -1,0 +1,1273 @@
+/*
+NIDEL INSPECT DESIGN SYSTEM: the shared look of every screen.
+
+Two themes, both from the Stitch designs (see DESIGN.md):
+  - Blueprint (default): navy for actions and selection, brass for what needs
+    attention now, cool white surfaces, crisp 1 px lines, tight 4 px corners.
+    Instrument Sans headings, Public Sans text, IBM Plex Mono for numbers.
+  - Brick (option): crimson for actions, slate blue for attention, warm paper
+    surfaces, 6–8 px corners. Outfit headings, Geist text, Geist Mono numbers.
+The inspector picks one under "Change theme" in the profile menu
+(features/themes). It sets data-theme="brick" on <html>; Blueprint is the
+plain :root. Public pages (homepage, booking pages, client page) always use
+Blueprint. Only the tokens change: layout and pages are the same in both.
+
+Status colours (pass, marginal, defective, success, warning, danger) mean the
+same thing in both themes.
+
+How to use
+  - Colours, fonts, radii and shadows come from the tokens below; feature
+    styles use var(--token) and never raw colour values.
+  - Shared classes start with "n-" so they never collide with feature styles.
+  - Sections in this file: tokens, base, text, buttons, fields, chips, panels
+    and lists, badges, progress steps, empty and loading states, app frame,
+    action bar, older shared names.
+*/
+
+/* ------------------------------------------------------------------ TOKENS */
+/* Blueprint (default). */
+:root {
+  /* Page and surfaces: cool paper white */
+  --bg: #f8f9fb;
+  --bg-subtle: #eeedf4;
+  --surface: #ffffff;
+  --surface-2: #f4f3fa;
+
+  /* Text: blue-black ink (all AA on white and on --bg) */
+  --text: #1a1b21;
+  --text-2: #444651;
+  --text-3: #5d5f6b;
+
+  /* Lines: crisp hairlines */
+  --border: #dcdce6;
+  --border-strong: #c5c5d3;
+  --input-border: #757682;
+
+  /* Brand: blueprint navy. --brand passes contrast for text and
+     white-on-navy buttons; --brand-strong is the hover shade; --brand-mid is
+     the brighter blue for dots, bars, focus rings and highlights. */
+  --brand: #00236f;
+  --brand-strong: #1e3a8a;
+  --brand-mid: #4059aa;
+  --brand-soft: #dce1ff;
+  --brand-soft-2: #b6c4ff;
+  --brand-tint: #eef1ff;
+  --on-brand: #ffffff;
+
+  /* Accent: aged brass, for what needs attention now (new requests, the
+     next step, fees to set). --accent-text is readable as small text. */
+  --accent: #b45309;
+  --accent-strong: #9b4500;
+  --accent-text: #9b4500;
+  --accent-soft: #ffdbca;
+  --accent-tint: #fff4ee;
+  --on-accent: #ffffff;
+
+  /* App frame: light sidebar on computers, the current page filled navy */
+  --nav: #ffffff;
+  --nav-line: #dcdce6;
+  --nav-text: #444651;
+  --nav-muted: #757682;
+  --nav-hover: #f4f3fa;
+  --nav-active: #00236f;
+  --nav-active-text: #ffffff;
+
+  /* Dark bands (homepage call to action, the side panel of login pages) */
+  --band: #00236f;
+  --band-text: #dce1ff;
+  --band-muted: #b6c4ff;
+  --band-accent: #ffb68e;
+  --band-accent-soft: rgb(255 182 142 / 0.16);
+
+  /* Logo tile */
+  --logo-tile: #00236f;
+  --logo-check: #ffb68e;
+
+  /* Status */
+  --success: #166534;
+  --success-soft: #dcfce7;
+  --success-line: #bbf7d0;
+  --warning: #b45309;
+  --warning-soft: #fef3c7;
+  --danger: #ba1a1a;
+  --danger-soft: #ffdad6;
+
+  /* Shape and depth: flat layers and hairlines, shadows only on things that
+     float (menus, dialogs). --radius-pill is for chips and badges. */
+  --radius: 4px;
+  --radius-sm: 2px;
+  --radius-lg: 6px;
+  --radius-pill: 4px;
+  --shadow-sm: 0 0 #0000;
+  --shadow: 0 1px 2px rgb(26 27 33 / 0.06);
+  --shadow-lift:
+    0 12px 28px -10px rgb(26 27 33 / 0.24), 0 2px 6px rgb(26 27 33 / 0.08);
+  --focus-ring: 0 0 0 3px rgb(64 89 170 / 0.3);
+
+  /* Motion: crisp state changes */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Frame sizes (phones), and the notch / home-bar insets of installed apps */
+  --bar: 56px;
+  --tabbar: 64px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Type: the fonts are self-hosted (styles/fonts.css). Page titles grow on
+     computers; body text stays 16 px so iPhones never zoom into fields. */
+  --font:
+    "Public Sans Variable", system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+  --font-display:
+    "Instrument Sans Variable", "Public Sans Variable", system-ui, sans-serif;
+  --font-mono:
+    "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --heading-weight: 600;
+  --heading-tracking: -0.015em;
+  --fs-page: 24px;
+  --fs-page-lg: 28px;
+  --fs-section: 18px;
+
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  accent-color: var(--brand);
+}
+
+/* Brick (option): the inspector's choice, never on public pages. */
+:root[data-theme="brick"] {
+  --bg: #fbf9f7;
+  --bg-subtle: #efedec;
+  --surface: #ffffff;
+  --surface-2: #f5f3f1;
+
+  --text: #1b1c1b;
+  --text-2: #464746;
+  --text-3: #626261;
+
+  --border: #e4e2e0;
+  --border-strong: #d5d3d0;
+  --input-border: #777776;
+
+  --brand: #760009;
+  --brand-strong: #991b1b;
+  --brand-mid: #b02d29;
+  --brand-soft: #ffdad6;
+  --brand-soft-2: #ffb4ac;
+  --brand-tint: #fff1ef;
+  --on-brand: #ffffff;
+
+  --accent: #0369a1;
+  --accent-strong: #075985;
+  --accent-text: #075985;
+  --accent-soft: #e0f2fe;
+  --accent-tint: #f0f9ff;
+  --on-accent: #ffffff;
+
+  --nav: #f5f3f1;
+  --nav-line: #e4e2e0;
+  --nav-text: #464746;
+  --nav-muted: #6e6e6d;
+  --nav-hover: #eae8e6;
+  --nav-active: #760009;
+  --nav-active-text: #ffffff;
+
+  --band: #760009;
+  --band-text: #ffdad6;
+  --band-muted: #ffb4ac;
+  --band-accent: #ffb4ac;
+  --band-accent-soft: rgb(255 180 172 / 0.16);
+
+  --logo-tile: #760009;
+  --logo-check: #ffb4ac;
+
+  --danger: #ba1a1a;
+  --danger-soft: #ffdad6;
+
+  --radius: 6px;
+  --radius-sm: 4px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgb(27 28 27 / 0.05);
+  --shadow: 0 1px 3px rgb(27 28 27 / 0.08), 0 1px 2px rgb(27 28 27 / 0.04);
+  --shadow-lift:
+    0 12px 32px -8px rgb(27 28 27 / 0.22), 0 4px 8px rgb(27 28 27 / 0.06);
+  --focus-ring: 0 0 0 3px rgb(176 45 41 / 0.25);
+
+  --font:
+    "Geist Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Outfit Variable", "Geist Variable", system-ui, sans-serif;
+  --font-mono:
+    "Geist Mono Variable", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --heading-weight: 600;
+  --heading-tracking: -0.01em;
+  --fs-page: 26px;
+  --fs-page-lg: 30px;
+  --fs-section: 18px;
+}
+
+/* -------------------------------------------------------------------- BASE */
+html {
+  scroll-padding-top: calc(var(--bar) + 16px);
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+}
+::selection {
+  background: var(--brand-soft);
+  color: var(--text);
+}
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand-mid);
+  outline-offset: 2px;
+}
+:where(a) {
+  color: inherit;
+}
+/* Readable placeholder text in every field (AA contrast on white). */
+::placeholder {
+  color: var(--text-3);
+  opacity: 1;
+}
+
+/* -------------------------------------------------------------------- TEXT */
+:where(h1, h2, h3, h4) {
+  font-family: var(--font-display);
+  font-weight: var(--heading-weight);
+  line-height: 1.2;
+  letter-spacing: var(--heading-tracking);
+  text-wrap: balance;
+  margin: 0;
+}
+:where(p) {
+  text-wrap: pretty;
+}
+.n-num,
+:where(time, data, td, .n-money) {
+  font-variant-numeric: tabular-nums;
+}
+/* Fees, reference numbers and measurements in the theme's mono font. */
+.n-money,
+.n-mono {
+  font-family: var(--font-mono);
+  font-size: 0.94em;
+  letter-spacing: 0;
+}
+.n-link,
+:where(.n-prose) a {
+  color: var(--brand);
+  font-weight: 550;
+  text-decoration: none;
+}
+.n-link:hover,
+:where(.n-prose) a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Small caps-style label: table heads, field names in data lists. */
+.n-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.n-muted {
+  color: var(--text-3);
+}
+.n-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Logo: the mark and the NIDEL Inspect wordmark (Brand.jsx). */
+.n-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.n-brand svg {
+  flex: none;
+}
+.n-brand-name span {
+  margin-left: 4px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+/* ----------------------------------------------------------------- BUTTONS */
+.n-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--brand);
+  color: var(--on-brand);
+  font: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition:
+    background-color 150ms var(--ease),
+    border-color 150ms var(--ease),
+    box-shadow 150ms var(--ease),
+    transform 120ms var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.n-btn:hover {
+  background: var(--brand-strong);
+}
+.n-btn:active {
+  transform: scale(0.98);
+}
+.n-btn:disabled,
+.n-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text-3);
+  box-shadow: none;
+  transform: none;
+}
+/* White button with a border: the second choice next to a main action. */
+.n-btn.is-secondary {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.n-btn.is-secondary:hover {
+  background: var(--surface-2);
+}
+/* Tinted brand button: a quiet but clearly clickable action. */
+.n-btn.is-card {
+  background: var(--brand-tint);
+  border-color: var(--brand-soft);
+  color: var(--brand-strong);
+  box-shadow: none;
+}
+.n-btn.is-card:hover {
+  background: var(--brand-soft);
+}
+.n-btn.is-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-2);
+  padding-inline: 12px;
+  box-shadow: none;
+}
+.n-btn.is-ghost:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.n-btn.is-danger {
+  background: var(--surface);
+  border-color: #fca5a5;
+  color: var(--danger);
+}
+.n-btn.is-danger:hover {
+  background: var(--danger-soft);
+}
+.n-btn.is-small {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+.n-btn.is-block {
+  width: 100%;
+}
+.n-btn.is-busy {
+  cursor: progress;
+}
+.n-btn.is-busy::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: n-spin 700ms linear infinite;
+}
+@keyframes n-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.n-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background-color 150ms var(--ease);
+}
+.n-icon-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* ------------------------------------------------------------------ FIELDS */
+/* Label above, 16 px text (no zoom on iPhone), help or error under it. */
+.n-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.n-field > span:first-child,
+.n-field > legend {
+  font-weight: 550;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.n-field small {
+  color: var(--text-3);
+  font-size: 13px;
+}
+.n-field :where(input, select, textarea),
+.n-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color 140ms var(--ease),
+    box-shadow 140ms var(--ease);
+}
+.n-field textarea {
+  min-height: 104px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.n-field select {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+.n-field :where(input, select, textarea):hover {
+  border-color: var(--text-3);
+}
+.n-field :where(input, select, textarea):focus {
+  outline: none;
+  border-color: var(--brand-mid);
+  box-shadow: var(--focus-ring);
+}
+.n-field :where(input, select, textarea)::placeholder {
+  color: var(--text-3);
+}
+.n-field.has-error :where(input, select, textarea) {
+  border-color: var(--danger);
+}
+.n-error {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  color: var(--danger);
+  font-size: 14px;
+  font-weight: 550;
+}
+
+/* Messages: problem, neutral note, success. */
+.n-alert,
+.n-note,
+.n-ok {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid;
+  font-size: 15px;
+}
+.n-alert {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
+  font-weight: 500;
+}
+.n-note {
+  display: block;
+  border-color: var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.n-ok {
+  align-items: center;
+  border-color: var(--success-line);
+  background: #f0fdf4;
+  color: #166534;
+  font-weight: 500;
+}
+
+/* ------------------------------------------------------------------- CHIPS */
+/* Tap-to-choose options (services, filters). */
+.n-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.n-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 140ms var(--ease),
+    border-color 140ms var(--ease),
+    color 140ms var(--ease);
+}
+.n-chip:hover {
+  border-color: var(--text-3);
+  color: var(--text);
+}
+.n-chip[aria-pressed="true"],
+.n-chip:has(input:checked) {
+  background: var(--brand-tint);
+  border-color: var(--brand-mid);
+  color: var(--brand-strong);
+}
+.n-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.n-chip .n-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+.n-chip[aria-pressed="true"] .n-count {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+/* --------------------------------------------------------- PANELS AND LISTS */
+/* A panel groups a few related things. Most page content is open sections. */
+.n-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.n-card.is-pad {
+  padding: 20px;
+}
+.n-section {
+  display: grid;
+  gap: 12px;
+}
+.n-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.n-section-head h2 {
+  font-size: var(--fs-section);
+  font-weight: 600;
+}
+.n-section-head a,
+.n-section-head button {
+  font-size: 14px;
+}
+.n-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.n-list > li + li {
+  border-top: 1px solid var(--border);
+}
+
+/* Data list: field names above their values, in columns. */
+.n-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px 24px;
+  margin: 0;
+}
+.n-grid > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.n-grid dt {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+.n-grid dd {
+  margin: 0;
+  font-weight: 550;
+  color: var(--text);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+/* "Show all" button under a long list (components/ShowMore.jsx). */
+.n-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  min-height: 40px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.n-more:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.n-more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+/* Group that opens and closes (components/Collapsible.jsx). */
+.n-collapsible {
+  border-bottom: 1px solid var(--border);
+}
+.n-collapsible > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 2px;
+  list-style: none;
+  cursor: pointer;
+}
+.n-collapsible > summary::-webkit-details-marker {
+  display: none;
+}
+.n-collapsible-title {
+  font-weight: 600;
+}
+.n-collapsible-summary {
+  margin-left: auto;
+  color: var(--text-3);
+  font-size: 14px;
+}
+.n-collapsible > summary svg {
+  flex: none;
+  color: var(--text-3);
+  transition: transform 160ms var(--ease);
+}
+.n-collapsible[open] > summary svg {
+  transform: rotate(180deg);
+}
+.n-collapsible-body {
+  padding: 0 2px 16px;
+}
+
+/* ------------------------------------------------------------------ BADGES */
+.n-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.n-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.n-badge.is-requested {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.n-badge.is-confirmed,
+.n-badge.is-in_progress {
+  background: var(--brand-tint);
+  color: var(--brand);
+}
+.n-badge.is-completed,
+.n-badge.is-all_done {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.n-badge.is-declined,
+.n-badge.is-cancelled {
+  background: var(--surface-2);
+  color: var(--text-3);
+}
+.n-badge.is-proposed,
+.n-badge.is-question {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+/* ---------------------------------------------------------- PROGRESS STEPS */
+/* ProgressSteps.jsx: four numbered dots joined by a line, ticked when done. */
+.n-progress {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.n-progress.is-closed {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.n-progress > li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  text-align: center;
+}
+/* The line to the previous step. */
+.n-progress > li + li::before {
+  content: "";
+  position: absolute;
+  top: 13px;
+  right: calc(50% + 18px);
+  left: calc(-50% + 18px);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--border);
+}
+.n-progress > li.is-done::before {
+  background: var(--brand-mid);
+}
+.n-progress-dot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-3);
+  font-size: 13px;
+  font-weight: 600;
+}
+.is-done > .n-progress-dot {
+  border-color: var(--brand-mid);
+  background: var(--brand-mid);
+  color: var(--on-brand);
+}
+.is-current > .n-progress-dot {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.n-progress-closed > .n-progress-dot {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #fff;
+}
+.n-progress-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  line-height: 1.25;
+}
+.is-done > .n-progress-label,
+.is-current > .n-progress-label {
+  color: var(--text);
+}
+.n-progress-closed > .n-progress-label {
+  color: var(--danger);
+}
+.n-progress-date {
+  min-height: 1.4em;
+  font-size: 12px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.is-current > .n-progress-date {
+  color: var(--accent-text);
+  font-weight: 550;
+}
+.n-progress > li.is-landing > .n-progress-dot {
+  animation: n-step-in 420ms var(--ease) 200ms both;
+}
+@keyframes n-step-in {
+  from {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+  60% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+  }
+}
+/* One-line version for lists: four short bars and the latest step. */
+.n-progress-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.n-progress-bar {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+}
+.n-progress-bar i {
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+}
+.n-progress-bar i.is-done {
+  background: var(--brand-mid);
+}
+.n-progress-text {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.n-progress-text.is-closed {
+  color: var(--danger);
+}
+@media (prefers-reduced-motion: reduce) {
+  .n-progress > li.is-landing > .n-progress-dot {
+    animation: none;
+  }
+  .n-btn,
+  .n-chip {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------- EMPTY AND LOADING STATES */
+.n-empty {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 24px 20px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.n-empty h3 {
+  font-size: var(--fs-section);
+  font-weight: 600;
+}
+.n-empty p {
+  margin: 0;
+  color: var(--text-3);
+}
+.n-skeleton {
+  display: block;
+  height: 72px;
+  border-radius: var(--radius);
+  background: linear-gradient(
+    90deg,
+    var(--bg-subtle),
+    var(--surface-2),
+    var(--bg-subtle)
+  );
+  background-size: 200% 100%;
+  animation: n-shimmer 1.2s linear infinite;
+}
+@keyframes n-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* --------------------------------------------------------------- APP FRAME */
+/* InspectorShell.jsx. Phones and tablets: white top bar and bottom tab bar.
+   Computers (1024 px+): a light sidebar on the left, the current page filled
+   with the brand colour. */
+.n-shell {
+  min-height: 100dvh;
+}
+.n-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: calc(var(--bar) + var(--safe-top));
+  padding: var(--safe-top) 8px 0 16px;
+  background: rgb(255 255 255 / 0.9);
+  backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.n-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.n-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: 600;
+  font-size: 13px;
+}
+.n-main {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: 20px 16px calc(var(--tabbar) + var(--safe-bottom) + 28px);
+  display: grid;
+  gap: 24px;
+  align-content: start;
+}
+.n-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.n-page-head h1 {
+  font-size: var(--fs-page);
+}
+.n-page-head p {
+  margin: 2px 0 0;
+  color: var(--text-3);
+  font-size: 15px;
+}
+.n-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  height: calc(var(--tabbar) + var(--safe-bottom));
+  padding: 0 4px var(--safe-bottom);
+  background: rgb(255 255 255 / 0.94);
+  backdrop-filter: saturate(1.4) blur(12px);
+  border-top: 1px solid var(--border);
+}
+.n-tab {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-3);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  text-decoration: none;
+  cursor: pointer;
+}
+.n-tab .n-tab-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  transition: background-color 160ms var(--ease);
+}
+.n-tab[aria-current="page"] {
+  color: var(--brand);
+}
+.n-tab[aria-current="page"] .n-tab-icon {
+  background: var(--brand-tint);
+}
+.n-dot {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+.n-tab .n-dot {
+  position: absolute;
+  top: 5px;
+  left: calc(50% + 8px);
+}
+.n-rail {
+  display: none;
+}
+.n-body {
+  min-width: 0;
+}
+/* Computers: notifications and the profile menu, top right of the page. */
+.n-desk-menus {
+  position: fixed;
+  top: 16px;
+  right: 24px;
+  z-index: 30;
+}
+.n-preview-note {
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--accent-tint);
+  color: var(--accent-text);
+  font-size: 14px;
+  text-align: center;
+}
+
+@media (min-width: 1024px) {
+  .n-shell {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+  }
+  .n-topbar,
+  .n-tabbar {
+    display: none;
+  }
+  .n-rail {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    height: 100dvh;
+    padding: 20px 12px 16px;
+    background: var(--nav);
+    border-right: 1px solid var(--nav-line);
+    color: var(--nav-text);
+  }
+  .n-rail .n-brand {
+    padding: 4px 10px;
+    color: var(--text);
+  }
+  /* The sidebar's main action: a quiet tinted button, so the page's own
+     main action stays the strongest thing on screen. */
+  .n-rail-foot .n-btn {
+    background: var(--brand-tint);
+    border-color: var(--brand-soft-2);
+    color: var(--brand);
+    box-shadow: none;
+  }
+  .n-rail-foot .n-btn:hover {
+    background: var(--brand-soft);
+  }
+  .n-rail nav {
+    display: grid;
+    gap: 2px;
+  }
+  .n-rail-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--nav-text);
+    font: inherit;
+    font-weight: 500;
+    font-size: 15px;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color 120ms var(--ease),
+      color 120ms var(--ease);
+  }
+  .n-rail-link svg {
+    color: var(--nav-muted);
+  }
+  .n-rail-link:hover {
+    background: var(--nav-hover);
+    color: var(--text);
+  }
+  /* Current page: filled with the brand colour, like the Stitch designs. */
+  .n-rail-link[aria-current="page"] {
+    background: var(--nav-active);
+    color: var(--nav-active-text);
+    font-weight: 600;
+  }
+  .n-rail-link[aria-current="page"] svg {
+    color: var(--nav-active-text);
+  }
+  .n-rail-link .n-dot {
+    margin-left: auto;
+  }
+  .n-rail-foot {
+    margin-top: auto;
+    display: grid;
+    gap: 10px;
+  }
+  .n-main {
+    padding: 28px 40px 56px;
+    gap: 28px;
+  }
+  .n-page-head {
+    padding-right: 120px;
+  }
+  .n-page-head h1 {
+    font-size: var(--fs-page-lg);
+  }
+}
+
+/* -------------------------------------------------------------- ACTION BAR */
+/* Actions pinned to the bottom of the screen on phones (above the tab bar
+   when there is one); a plain row of buttons on computers. */
+.n-actionbar {
+  position: sticky;
+  bottom: calc(var(--tabbar) + var(--safe-bottom));
+  z-index: 30;
+  display: flex;
+  gap: 10px;
+  margin: 0 -16px;
+  padding: 12px 16px;
+  background: rgb(255 255 255 / 0.94);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+}
+.n-actionbar.is-bare {
+  bottom: 0;
+  padding-bottom: calc(12px + var(--safe-bottom));
+}
+.n-actionbar > .n-btn {
+  flex: 1;
+}
+@media (min-width: 1024px) {
+  .n-actionbar {
+    position: static;
+    margin: 0;
+    padding: 0;
+    background: none;
+    backdrop-filter: none;
+    border: 0;
+  }
+  .n-actionbar > .n-btn {
+    flex: 0 1 auto;
+  }
+}
+
+/* ------------------------------------------------------ OLDER SHARED NAMES */
+/* Older screens (report builder, profile editor) use these names. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+}
+.button:hover {
+  background: var(--surface-2);
+}
+.button-dark {
+  background: var(--brand);
+  border-color: transparent;
+  color: var(--on-brand);
+}
+.button-dark:hover {
+  background: var(--brand-strong);
+}
+.auth-loading {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  background: var(--bg);
+}
+.auth-loading h1,
+.auth-loading h2 {
+  font-size: 24px;
+}
+.auth-loading p {
+  max-width: 44ch;
+  color: var(--text-3);
+}

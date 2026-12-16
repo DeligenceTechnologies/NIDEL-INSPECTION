@@ -56,12 +56,11 @@ export default function AlertsPage({ api = alertService }) {
     <main className="na-page">
       <Brand />
       <section className="na-card" aria-live="polite">
-        <span className="na-eyebrow">EMAIL ALERTS</span>
         <h1>{title}</h1>
         {state === "ready" && (
           <>
             <p>
-              You'll stop getting {label} by email from NiDel Inspect. Your
+              You'll stop getting {label} by email from NIDEL Inspect. Your
               inspections stay in your workspace, and other emails keep coming.
             </p>
             {error && (

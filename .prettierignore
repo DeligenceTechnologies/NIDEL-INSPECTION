@@ -5,3 +5,4 @@ package-lock.json
 docs/blueprints
 n8n/*.json
 *.pdf
+.impeccable

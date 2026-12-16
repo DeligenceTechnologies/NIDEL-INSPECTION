@@ -38,24 +38,24 @@ Colours are normal NiDel colours, so they follow the chosen theme. */
   position: relative;
   width: var(--top-menu-size);
   height: var(--top-menu-size);
-  border: 1px solid #e1e7df;
+  border: 1px solid var(--border);
   background: #fff;
-  color: #42603c;
+  color: var(--text-2);
 }
 .top-menus .top-menu-avatar:hover,
 .top-menus .top-menu-avatar[aria-expanded="true"] {
   background: none;
-  box-shadow: 0 0 0 3px #d7eda8;
+  box-shadow: 0 0 0 3px var(--text);
 }
 .top-menus .top-menu-bell:hover,
 .top-menus .top-menu-bell[aria-expanded="true"] {
-  border-color: #d7e4c8;
-  background: #f3f6ed;
-  box-shadow: 0 0 0 3px #eef5e4;
+  border-color: var(--border);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 3px var(--text);
 }
 .top-menus .top-menu-avatar:focus-visible,
 .top-menus .top-menu-bell:focus-visible {
-  outline: 3px solid #719846;
+  outline: 3px solid var(--text-3);
   outline-offset: 3px;
 }
 .top-menus .top-menu-badge {
@@ -65,12 +65,12 @@ Colours are normal NiDel colours, so they follow the chosen theme. */
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 9px;
+  border-radius: var(--radius-pill);
   background: #c8452f;
   box-shadow: 0 0 0 2px #fff;
   color: #fff;
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 18px;
   text-align: center;
 }
@@ -87,11 +87,11 @@ Colours are normal NiDel colours, so they follow the chosen theme. */
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 8px;
-  border: 1px solid #e1e7df;
-  border-radius: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
   background: #fff;
-  box-shadow: 0 18px 42px #143f3224;
-  color: #193c33;
+  box-shadow: 0 18px 42px #17181a24;
+  color: var(--text);
   font-size: 14px;
   line-height: 1.4;
   text-align: left;
@@ -124,14 +124,14 @@ Colours are normal NiDel colours, so they follow the chosen theme. */
   gap: 2px;
   padding: 10px 10px 12px;
   margin-bottom: 6px;
-  border-bottom: 1px solid #edf1ea;
+  border-bottom: 1px solid var(--border);
 }
 .top-menus .profile-menu-person strong {
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .top-menus .profile-menu-person span {
-  color: #607068;
+  color: var(--text-3);
   font-size: 12px;
   overflow-wrap: anywhere;
 }
@@ -140,8 +140,8 @@ Colours are normal NiDel colours, so they follow the chosen theme. */
   margin-top: 4px;
   padding: 2px 8px;
   border-radius: 99px;
-  background: #eef5e4;
-  color: #4a6540;
+  background: var(--surface-2);
+  color: var(--text-2);
   font-size: 11px;
   font-style: normal;
   font-weight: 600;
@@ -154,7 +154,7 @@ Colours are normal NiDel colours, so they follow the chosen theme. */
 .top-menus .profile-menu-items.is-last {
   margin-top: 6px;
   padding-top: 6px;
-  border-top: 1px solid #edf1ea;
+  border-top: 1px solid var(--border);
 }
 .top-menus .profile-menu-items button {
   display: flex;
@@ -166,7 +166,7 @@ Colours are normal NiDel colours, so they follow the chosen theme. */
   padding: 10px;
   margin: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: none;
   color: inherit;
   font: inherit;
@@ -175,27 +175,27 @@ Colours are normal NiDel colours, so they follow the chosen theme. */
   cursor: pointer;
 }
 .top-menus .profile-menu-items button:hover {
-  background: #f3f6ed;
+  background: var(--surface-2);
 }
 .top-menus .profile-menu-items button:focus-visible {
-  outline: 2px solid #719846;
+  outline: 2px solid var(--text-3);
   outline-offset: 1px;
 }
 .top-menus .profile-menu-items svg {
   flex-shrink: 0;
-  color: #4a6540;
+  color: var(--text-2);
 }
 .top-menus .profile-menu-items span {
   flex: 1;
 }
 .top-menus .profile-menu-items small {
   display: inline;
-  color: #607068;
+  color: var(--text-3);
   font-size: 12px;
   line-height: 1.4;
 }
 .top-menus .profile-menu-items svg:last-child:not(:first-child) {
-  color: #8a978e;
+  color: var(--text-3);
 }
 .top-menus .profile-menu-subhead {
   display: flex;
@@ -203,7 +203,7 @@ Colours are normal NiDel colours, so they follow the chosen theme. */
   gap: 6px;
   padding: 2px 4px 8px;
   margin-bottom: 6px;
-  border-bottom: 1px solid #edf1ea;
+  border-bottom: 1px solid var(--border);
 }
 .top-menus .profile-menu-subhead button {
   display: inline-flex;
@@ -217,19 +217,19 @@ Colours are normal NiDel colours, so they follow the chosen theme. */
   border: 0;
   border-radius: 50%;
   background: none;
-  color: #42603c;
+  color: var(--text-2);
   cursor: pointer;
 }
 .top-menus .profile-menu-subhead button:hover {
-  background: #f3f6ed;
+  background: var(--surface-2);
 }
 .top-menus .profile-menu-subhead button:focus-visible {
-  outline: 2px solid #719846;
+  outline: 2px solid var(--text-3);
   outline-offset: 1px;
 }
 .top-menus .profile-menu-subhead strong {
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 /* Email alert switches (EmailAlertSettings.jsx), sized for the menu. */
@@ -240,7 +240,7 @@ Colours are normal NiDel colours, so they follow the chosen theme. */
   gap: 10px;
 }
 .top-menus .profile-menu-alerts .na-intro {
-  color: #3d5446;
+  color: var(--text-2);
   font-size: 12.5px;
   line-height: 1.5;
 }
@@ -253,20 +253,20 @@ Colours are normal NiDel colours, so they follow the chosen theme. */
 }
 .top-menus .profile-menu-alerts .na-text small {
   display: block;
-  color: #5c6b61;
+  color: var(--text-2);
   font-size: 12px;
   line-height: 1.45;
 }
 .top-menus .profile-menu-alerts .na-status {
   min-height: 0;
-  color: #2f6b4c;
+  color: var(--text-2);
   font-size: 12px;
 }
 .top-menus .profile-menu-alerts .na-status:empty {
   display: none;
 }
 .top-menus .profile-menu-alerts .na-muted {
-  color: #5c6b61;
+  color: var(--text-2);
   font-size: 11.5px;
   line-height: 1.5;
 }
@@ -283,14 +283,14 @@ Colours are normal NiDel colours, so they follow the chosen theme. */
   gap: 10px;
   padding: 10px 10px 12px;
   margin-bottom: 4px;
-  border-bottom: 1px solid #edf1ea;
+  border-bottom: 1px solid var(--border);
 }
 .top-menus .notification-head strong {
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .top-menus .notification-head span {
-  color: #607068;
+  color: var(--text-3);
   font-size: 12px;
 }
 .top-menus .notification-list {
@@ -311,7 +311,7 @@ Colours are normal NiDel colours, so they follow the chosen theme. */
   padding: 11px 26px 11px 10px;
   margin: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: none;
   color: inherit;
   font: inherit;
@@ -320,16 +320,16 @@ Colours are normal NiDel colours, so they follow the chosen theme. */
   cursor: pointer;
 }
 .top-menus .notification-list button:hover {
-  background: #f3f6ed;
+  background: var(--surface-2);
 }
 .top-menus .notification-list button.is-new {
-  background: #f4f8ee;
+  background: var(--surface-2);
 }
 .top-menus .notification-list button.is-new:hover {
-  background: #edf4e4;
+  background: var(--surface-2);
 }
 .top-menus .notification-list button:focus-visible {
-  outline: 2px solid #719846;
+  outline: 2px solid var(--text-3);
   outline-offset: 1px;
 }
 .top-menus .notification-icon {
@@ -340,24 +340,24 @@ Colours are normal NiDel colours, so they follow the chosen theme. */
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #eef5e4;
-  color: #42603c;
+  background: var(--surface-2);
+  color: var(--text-2);
 }
 .top-menus .notification-icon.is-stopped {
-  background: #fff1ec;
+  background: var(--surface-2);
   color: #a3301f;
 }
 .top-menus .notification-icon.is-message {
-  background: #edf3fb;
+  background: var(--surface-2);
   color: #2b5592;
 }
 .top-menus .notification-icon.is-review {
-  background: #fff6e0;
+  background: var(--surface-2);
   color: #b07d10;
 }
 .top-menus .notification-icon.is-report {
-  background: #f3eefb;
-  color: #5b3fa0;
+  background: var(--surface-2);
+  color: var(--brand);
 }
 .top-menus .notification-text {
   display: grid;
@@ -367,20 +367,20 @@ Colours are normal NiDel colours, so they follow the chosen theme. */
   line-height: 1.4;
 }
 .top-menus .notification-text strong {
-  font-weight: 650;
+  font-weight: 600;
 }
 .top-menus .notification-text q {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  color: #3d5446;
+  color: var(--text-2);
   font-size: 12.5px;
 }
 .top-menus .notification-text small {
   display: block;
   overflow: hidden;
-  color: #607068;
+  color: var(--text-3);
   font-size: 12px;
   line-height: 1.4;
   text-overflow: ellipsis;
@@ -397,7 +397,7 @@ Colours are normal NiDel colours, so they follow the chosen theme. */
 }
 .top-menus .notification-loading {
   padding: 22px 10px;
-  color: #607068;
+  color: var(--text-3);
   font-size: 13px;
   text-align: center;
 }
@@ -406,16 +406,16 @@ Colours are normal NiDel colours, so they follow the chosen theme. */
   justify-items: center;
   gap: 6px;
   padding: 26px 18px 22px;
-  color: #607068;
+  color: var(--text-3);
   font-size: 13px;
   line-height: 1.5;
   text-align: center;
 }
 .top-menus .notification-empty svg {
-  color: #8aa36d;
+  color: var(--text-3);
 }
 .top-menus .notification-empty strong {
-  color: #193c33;
+  color: var(--text);
   font-size: 14px;
 }
 .top-menus .notification-empty button {
@@ -425,10 +425,10 @@ Colours are normal NiDel colours, so they follow the chosen theme. */
   min-height: 0;
   margin-top: 6px;
   padding: 7px 12px;
-  border: 1px solid #d7e4c8;
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   background: #fff;
-  color: #284c39;
+  color: var(--text-2);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -451,8 +451,8 @@ Colours are normal NiDel colours, so they follow the chosen theme. */
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #e8eedc;
-  color: #42603c;
+  background: var(--bg);
+  color: var(--text-2);
   font-size: 13px;
   font-weight: 600;
 }

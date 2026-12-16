@@ -13,7 +13,28 @@ export const STEPS = [
   "Credentials & documents",
   "Review",
 ];
-// Allowed Canadian locations and other option lists used by the form.
+// Countries NIDEL works in. The country decides the province/state list, the
+// postal or ZIP code format, the currency and the time zones.
+export const COUNTRIES = [
+  {
+    code: "CA",
+    name: "Canada",
+    region: "Province or territory",
+    postal: "Postal code",
+    postalHint: "M5V 2T6",
+    currency: "CAD",
+  },
+  {
+    code: "US",
+    name: "United States",
+    region: "State",
+    postal: "ZIP code",
+    postalHint: "98101",
+    currency: "USD",
+  },
+];
+export const countryOf = (code) =>
+  COUNTRIES.find((c) => c.code === code) || COUNTRIES[0];
 export const PROVINCES = [
   "Alberta",
   "British Columbia",
@@ -29,18 +50,158 @@ export const PROVINCES = [
   "Saskatchewan",
   "Yukon",
 ];
-export const ZONES = [
-  "America/St_Johns",
-  "America/Halifax",
-  "America/Toronto",
-  "America/Winnipeg",
-  "America/Regina",
-  "America/Edmonton",
-  "America/Vancouver",
-  "America/Whitehorse",
-  "America/Iqaluit",
-  "America/Yellowknife",
+export const STATES = [
+  "Alabama",
+  "Alaska",
+  "Arizona",
+  "Arkansas",
+  "California",
+  "Colorado",
+  "Connecticut",
+  "Delaware",
+  "District of Columbia",
+  "Florida",
+  "Georgia",
+  "Hawaii",
+  "Idaho",
+  "Illinois",
+  "Indiana",
+  "Iowa",
+  "Kansas",
+  "Kentucky",
+  "Louisiana",
+  "Maine",
+  "Maryland",
+  "Massachusetts",
+  "Michigan",
+  "Minnesota",
+  "Mississippi",
+  "Missouri",
+  "Montana",
+  "Nebraska",
+  "Nevada",
+  "New Hampshire",
+  "New Jersey",
+  "New Mexico",
+  "New York",
+  "North Carolina",
+  "North Dakota",
+  "Ohio",
+  "Oklahoma",
+  "Oregon",
+  "Pennsylvania",
+  "Rhode Island",
+  "South Carolina",
+  "South Dakota",
+  "Tennessee",
+  "Texas",
+  "Utah",
+  "Vermont",
+  "Virginia",
+  "Washington",
+  "West Virginia",
+  "Wisconsin",
+  "Wyoming",
 ];
+export const REGIONS = { CA: PROVINCES, US: STATES };
+export const regionsFor = (country) => REGIONS[country] || PROVINCES;
+// Time zones by country, with the names people use for them.
+export const ZONE_NAMES = {
+  "America/St_Johns": "Newfoundland Time",
+  "America/Halifax": "Atlantic Time",
+  "America/Toronto": "Eastern Time",
+  "America/Winnipeg": "Central Time",
+  "America/Regina": "Saskatchewan (Central, no DST)",
+  "America/Edmonton": "Mountain Time",
+  "America/Vancouver": "Pacific Time",
+  "America/Whitehorse": "Yukon Time",
+  "America/Iqaluit": "Eastern Time (Nunavut)",
+  "America/Yellowknife": "Mountain Time (NWT)",
+  "America/New_York": "Eastern Time",
+  "America/Chicago": "Central Time",
+  "America/Denver": "Mountain Time",
+  "America/Phoenix": "Arizona (Mountain, no DST)",
+  "America/Los_Angeles": "Pacific Time",
+  "America/Anchorage": "Alaska Time",
+  "Pacific/Honolulu": "Hawaii Time",
+};
+export const ZONES_BY_COUNTRY = {
+  CA: [
+    "America/St_Johns",
+    "America/Halifax",
+    "America/Toronto",
+    "America/Winnipeg",
+    "America/Regina",
+    "America/Edmonton",
+    "America/Vancouver",
+    "America/Whitehorse",
+    "America/Iqaluit",
+    "America/Yellowknife",
+  ],
+  US: [
+    "America/New_York",
+    "America/Chicago",
+    "America/Denver",
+    "America/Phoenix",
+    "America/Los_Angeles",
+    "America/Anchorage",
+    "Pacific/Honolulu",
+  ],
+};
+export const ZONES = [...ZONES_BY_COUNTRY.CA, ...ZONES_BY_COUNTRY.US];
+export const zonesFor = (country) =>
+  ZONES_BY_COUNTRY[country] || ZONES_BY_COUNTRY.CA;
+// "America/Toronto" -> "Eastern Time".
+export const zoneLabel = (zone) => ZONE_NAMES[zone] || zone || "";
+// The usual time zone for a province or state (the user can change it).
+const REGION_ZONES = {
+  "Newfoundland and Labrador": "America/St_Johns",
+  "Nova Scotia": "America/Halifax",
+  "New Brunswick": "America/Halifax",
+  "Prince Edward Island": "America/Halifax",
+  Quebec: "America/Toronto",
+  Ontario: "America/Toronto",
+  Manitoba: "America/Winnipeg",
+  Saskatchewan: "America/Regina",
+  Alberta: "America/Edmonton",
+  "British Columbia": "America/Vancouver",
+  Yukon: "America/Whitehorse",
+  "Northwest Territories": "America/Yellowknife",
+  Nunavut: "America/Iqaluit",
+  Arizona: "America/Phoenix",
+  Alaska: "America/Anchorage",
+  Hawaii: "Pacific/Honolulu",
+  California: "America/Los_Angeles",
+  Nevada: "America/Los_Angeles",
+  Oregon: "America/Los_Angeles",
+  Washington: "America/Los_Angeles",
+  Colorado: "America/Denver",
+  Idaho: "America/Denver",
+  Montana: "America/Denver",
+  "New Mexico": "America/Denver",
+  Utah: "America/Denver",
+  Wyoming: "America/Denver",
+  Alabama: "America/Chicago",
+  Arkansas: "America/Chicago",
+  Illinois: "America/Chicago",
+  Iowa: "America/Chicago",
+  Kansas: "America/Chicago",
+  Louisiana: "America/Chicago",
+  Minnesota: "America/Chicago",
+  Mississippi: "America/Chicago",
+  Missouri: "America/Chicago",
+  Nebraska: "America/Chicago",
+  "North Dakota": "America/Chicago",
+  Oklahoma: "America/Chicago",
+  "South Dakota": "America/Chicago",
+  Tennessee: "America/Chicago",
+  Texas: "America/Chicago",
+  Wisconsin: "America/Chicago",
+};
+export const zoneForRegion = (country, region) =>
+  REGION_ZONES[region] ||
+  (country === "US" ? "America/New_York" : "America/Toronto");
+export const currencyFor = (country) => countryOf(country).currency;
 export const SERVICE_GROUPS = {
   Residential: [
     "Pre-purchase home inspection",
@@ -115,6 +276,7 @@ export function blankProfile(user = {}) {
     years: "",
     languages: ["English"],
     address: "",
+    country: "CA",
     city: "",
     province: "",
     postal: "",
@@ -158,22 +320,28 @@ export function hydrateProfile(data, user) {
   return {
     ...base,
     ...data,
+    // Profiles saved before the USA was added are Canadian.
+    country: data?.country || "CA",
     schedule: { ...base.schedule, ...data?.schedule },
     pricing: data?.pricing || {},
     experience: data?.experience || {},
   };
 }
-// Uppercase and space the postal code for display.
-export function normalizePostal(value) {
-  return value
+// Canadian postal codes: uppercase with a space (M5V 2T6). ZIP codes stay as typed.
+export function normalizePostal(value, country = "CA") {
+  const v = String(value || "").trim();
+  if (country === "US") return v.replace(/\s/g, "");
+  return v
     .replace(/\s/g, "")
     .toUpperCase()
     .replace(/^(.{3})(.+)$/, "$1 $2");
 }
-// Check Canadian postal-code structure; this does not confirm the address exists.
-export function validPostal(value) {
+// Check the postal or ZIP code format; this does not confirm the address exists.
+export function validPostal(value, country = "CA") {
+  const v = String(value || "").trim();
+  if (country === "US") return /^\d{5}(-\d{4})?$/.test(v);
   return /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTVWXYZ] ?\d[ABCEGHJ-NPRSTVWXYZ]\d$/i.test(
-    value,
+    v,
   );
 }
 // Return readable errors for one step. An empty array means it passes. today defaults to the UTC date.
@@ -219,14 +387,26 @@ export function validateStep(
   }
   // Step 3 checks base location, service areas and time zone.
   if (step === 2) {
+    const country = d.country || "CA";
     need(
-      PROVINCES.includes(d.province),
-      "Choose your home province or territory.",
+      COUNTRIES.some((c) => c.code === country),
+      "Choose Canada or the United States.",
+    );
+    need(
+      regionsFor(country).includes(d.province),
+      country === "US"
+        ? "Choose your home state."
+        : "Choose your home province or territory.",
     );
     need(d.city.trim().length > 0, "Enter your base city.");
-    need(validPostal(d.postal), "Enter a valid Canadian postal code.");
+    need(
+      validPostal(d.postal, country),
+      country === "US"
+        ? "Enter a 5-digit ZIP code."
+        : "Enter a valid Canadian postal code.",
+    );
     need(d.serviceAreas.length > 0, "Add at least one city or service area.");
-    need(ZONES.includes(d.timezone), "Choose a time zone.");
+    need(zonesFor(country).includes(d.timezone), "Choose a time zone.");
   }
   // Step 4 checks pricing, working hours, capacity and blocked-date ranges.
   if (step === 3) {

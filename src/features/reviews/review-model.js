@@ -90,6 +90,6 @@ export function reviewError(e) {
   )
     return "Reviews are not set up yet. Run supabase/07-inspector-reviews.sql in Supabase.";
   if (/failed to fetch|network/i.test(m))
-    return "We couldn't reach NiDel. Check your connection and try again.";
+    return "We couldn't reach NIDEL. Check your connection and try again.";
   return m || "Something went wrong. Please try again.";
 }

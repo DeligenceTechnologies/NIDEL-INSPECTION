@@ -1,0 +1,300 @@
+/* ONE REQUEST, FOR THE INSPECTOR (components/InspectorRequest.jsx). */
+.ir {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.ir-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  min-height: 44px;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.ir-back:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ir-head {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.ir-head h1 {
+  font-size: 22px;
+}
+.ir-head p {
+  margin: 0;
+  color: var(--text-2);
+}
+.ir-layout {
+  display: grid;
+  gap: 18px;
+  align-items: start;
+}
+/* The details read as one document: facts on top, then sections divided by
+   lines, all inside a single panel. */
+.ir-main {
+  display: grid;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.ir-main > .ir-facts {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.ir-main > .n-card {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.ir-main > .n-card + .n-card {
+  border-top: 1px solid var(--border);
+}
+.ir-side {
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .ir-head h1 {
+    font-size: 22px;
+  }
+  .ir-layout {
+    grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
+  }
+  .ir-side {
+    position: sticky;
+    top: 24px;
+  }
+  .ir-actionbar {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  /* On phones the side panel follows the details' first block, and the main
+     action sits in the bar at the bottom. */
+  .ir-layout {
+    display: flex;
+    flex-direction: column;
+  }
+  .ir-side {
+    order: -1;
+  }
+  .ir-primary-desk {
+    display: none;
+  }
+}
+
+.ir-facts dd {
+  display: grid;
+  gap: 2px;
+  font-size: 17px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.ir-facts dd small {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.ir-card {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+}
+.ir-card > h2 {
+  font-size: 17px;
+}
+.ir-card p {
+  margin: 0;
+}
+.ir-small {
+  font-size: 14px;
+}
+.ir-client {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.ir-client strong {
+  font-size: 16px;
+}
+.ir-client span {
+  color: var(--text-3);
+}
+.ir-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ir-contact .n-btn {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ir-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-weight: 500;
+  font-size: 14px;
+}
+.ir-dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.ir-dl div {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 10px;
+}
+.ir-dl dt {
+  color: var(--text-3);
+}
+.ir-dl dd {
+  margin: 0;
+  font-weight: 500;
+}
+.ir-notes {
+  white-space: pre-wrap;
+  max-width: 65ch;
+}
+
+/* Files block from RequestSupportingData, inside our card. */
+.ir-card .bk-supporting {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.ir-card .bk-supporting header h3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Activity */
+.ir-timeline {
+  display: grid;
+  margin: 0;
+  padding: 0 0 0 18px;
+  list-style: none;
+  border-left: 2px solid var(--border);
+}
+.ir-timeline li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 0 0 14px 4px;
+}
+.ir-timeline li::before {
+  content: "";
+  position: absolute;
+  left: -25px;
+  top: 5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: var(--brand);
+  box-shadow: 0 0 0 1.5px var(--brand);
+}
+.ir-timeline strong::first-letter {
+  text-transform: uppercase;
+}
+.ir-timeline span {
+  color: var(--text-2);
+}
+.ir-timeline time {
+  color: var(--text-3);
+  font-size: 14px;
+}
+
+/* Next step panel */
+/* The next step: what the inspector should do now. */
+.ir-step {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--brand-soft);
+  border-radius: var(--radius-lg);
+  background: var(--brand-tint);
+}
+.ir-step > h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+.ir-step > p {
+  margin: 0;
+  color: var(--text-2);
+}
+.ir-more-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ir-more-actions:empty {
+  display: none;
+}
+.ir-links {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.ir-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ir-link span {
+  display: grid;
+}
+.ir-link small {
+  color: var(--text-3);
+}
+.ir-form {
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--brand-tint);
+  scroll-margin-bottom: calc(var(--tabbar) + 90px);
+}
+.ir-form h3 {
+  font-size: 17px;
+}
+.ir-form p {
+  margin: 0;
+}
+.ir-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ir-actionbar .ir-call {
+  flex: 0 0 52px;
+  padding: 0;
+}

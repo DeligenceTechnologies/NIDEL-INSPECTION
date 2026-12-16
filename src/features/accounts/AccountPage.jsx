@@ -1,49 +1,58 @@
 /*
-LOGIN AND SIGN-UP PAGE: one form serves both. Data flow: form -> api() in
-src/lib/supabase.js -> account-service.js -> Supabase. Styles: auth.css.
+LOGIN AND SIGN-UP PAGE (inspectors only): one form serves both, plus
+"Forgot password?". Data flow: form -> api() in src/lib/supabase.js ->
+account-service.js -> Supabase. Styles: auth.css.
+Clients don't have accounts any more: they book from an inspector's page.
 */
-import React, { useEffect, useState } from "react";
-import {
-  House,
-  Check,
-  ClipboardCheck,
-  Eye,
-  EyeOff,
-  ShieldCheck,
-} from "lucide-react";
+import React, { useState } from "react";
+import { Check, CircleAlert, Eye, EyeOff } from "lucide-react";
 import "./auth.css";
-import { api, supabaseReady } from "../../lib/supabase.js";
+import { api, supabase, supabaseReady } from "../../lib/supabase.js";
 import Brand from "./Brand.jsx";
 
-// One form serves login and signup. signup determines whether extra registration fields appear.
+const POINTS = [
+  ["Your booking page", "One link to share. Clients book without an account."],
+  [
+    "Requests in one place",
+    "Confirm the time and fee in two taps; clients get an email.",
+  ],
+  [
+    "Inspect on your phone",
+    "Photos and ratings room by room, even without signal.",
+  ],
+];
+
 export default function AccountPage({ signup, authenticated, navigate }) {
-  // State holds the chosen role, password visibility, entered password and feedback. busy prevents repeat submissions.
-  const [role, setRole] = useState("client"),
-    [show, setShow] = useState(false),
+  // CLIENT-OFF: signup used to ask "Client or Inspector?" (role state and the
+  // role picker below). Every account is an inspector now.
+  // const [role, setRole] = useState("client");
+  const role = "inspector";
+  const [show, setShow] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [password, setPassword] = useState(""),
     [notice, setNotice] = useState(""),
-    [intro, setIntro] = useState(true);
-  // The form fields rise in one after another only when the page opens
-  // (styles: PAGE MOTION in auth.css). Fields that appear later show at once.
-  useEffect(() => {
-    const done = setTimeout(() => setIntro(false), 1600);
-    return () => clearTimeout(done);
-  }, []);
-  // Prevent browser form reload, compare signup passwords, then call the account service.
-  // No session after signup means email confirmation is needed; finally clears the busy state.
+    [forgot, setForgot] = useState(false);
+
   async function submit(e) {
     e.preventDefault();
     setError("");
     setNotice("");
     const f = new FormData(e.currentTarget);
-    if (signup && password !== f.get("confirm")) {
-      setError("Your passwords don’t match. Please check them.");
-      return;
-    }
     setBusy(true);
     try {
+      if (forgot) {
+        if (!supabase) throw new Error("Accounts are not connected yet.");
+        const { error: resetError } = await supabase.auth.resetPasswordForEmail(
+          String(f.get("email") || "").trim(),
+          { redirectTo: location.origin + "/inspector/settings" },
+        );
+        if (resetError) throw resetError;
+        setNotice(
+          "If that email has an account, a reset link is on its way. Open it in this browser, then choose a new password under Account.",
+        );
+        return;
+      }
       const r = await api(signup ? "signup" : "login", {
         name: f.get("name"),
         email: f.get("email"),
@@ -53,267 +62,199 @@ export default function AccountPage({ signup, authenticated, navigate }) {
       });
       if (r.confirmationRequired) {
         setNotice(
-          "Check your inbox for a confirmation link if your address is eligible. Open it in this browser to finish signing up. If you already have an account, log in.",
+          "Check your inbox for a confirmation link and open it in this browser to finish. Already have an account? Log in.",
         );
         setPassword("");
       } else authenticated(r.user);
-    } catch (e) {
-      setError(e.message);
+    } catch (err) {
+      setError(
+        /Invalid login credentials/i.test(err.message)
+          ? "That email and password don't match. Try again or reset your password."
+          : err.message,
+      );
     } finally {
       setBusy(false);
     }
   }
+  const switchTo = (to) => (e) => {
+    e.preventDefault();
+    navigate(to);
+  };
+  const title = forgot
+    ? "Reset your password"
+    : signup
+      ? "Create your inspector account"
+      : "Log in to NIDEL";
   return (
-    <main className="account-page">
-      <aside className="account-story">
+    <main className="ac">
+      <aside className="ac-card" aria-label="What NIDEL does">
         <Brand />
-        <div className="story-content">
-          <span className="eyebrow">A LITTLE CLARITY GOES A LONG WAY</span>
-          <h1>
-            {signup ? (
-              <>
-                Good things start
-                <br />
-                with a <span className="serif">clear view.</span>
-              </>
-            ) : (
-              <>
-                Your next chapter.
-                <br />A familiar <span className="serif">place.</span>
-              </>
-            )}
-          </h1>
-          <p>
-            {signup
-              ? "Whether you’re booking an inspection or looking a little closer, there’s a place for you here."
-              : "Pick up where you left off. Your inspections, your details, your workspace."}
-          </p>
-          <div className="auth-house" aria-hidden="true">
-            <House strokeWidth={0.8} />
-            <div className="house-window" />
-            <span className="house-check">
-              <Check size={24} />
-            </span>
-            <div className="house-ground" />
-          </div>
-          <div className="story-caption">
-            <ShieldCheck size={20} />
-            <span>
-              Thoughtful inspections.
-              <br />
-              <strong>Clearer decisions.</strong>
-            </span>
-          </div>
-        </div>
-        <span className="story-bottom">
-          RESIDENTIAL & COMMERCIAL · MADE FOR CANADA
-        </span>
+        <h2>The booking page and field app for independent home inspectors.</h2>
+        <ul>
+          {POINTS.map(([head, text]) => (
+            <li key={head}>
+              <span className="ac-tick" aria-hidden="true">
+                <Check size={16} strokeWidth={3} />
+              </span>
+              <span>
+                <strong>{head}</strong>
+                {text}
+              </span>
+            </li>
+          ))}
+        </ul>
       </aside>
-      <section className={"account-main" + (intro ? " is-intro" : "")}>
-        <header>
-          <a href="/">Back to home</a>
-          <span>
-            {signup ? "Already a member?" : "New to Nidel?"}{" "}
-            <a
-              href={signup ? "/login" : "/signup"}
-              onClick={(e) => {
-                e.preventDefault();
-                navigate(signup ? "/login" : "/signup");
-              }}
-            >
-              {signup ? "Log in" : "Sign up"}
-            </a>
-          </span>
+      <section className="ac-main">
+        <header className="ac-top">
+          <Brand size={22} className="ac-mobile-brand" />
+          <a href="/" className="n-link">
+            Home
+          </a>
         </header>
-        <div className="account-form-wrap">
-          <div className="account-heading">
-            <span className="eyebrow">
-              {signup ? "MAKE YOURSELF AT HOME" : "WELCOME BACK"}
-            </span>
-            <h2>
-              {signup ? "Create your account." : "Good to see you again."}
-            </h2>
-            <p>
-              {signup
-                ? "First, tell us how you’ll use Nidel."
-                : "One login. We’ll take you to your workspace."}
+        <div className="ac-form-wrap">
+          <h1>{title}</h1>
+          {!forgot && (
+            <p className="ac-sub">
+              {signup ? "Already have an account? " : "New to NIDEL? "}
+              <a
+                className="n-link"
+                href={signup ? "/login" : "/signup"}
+                onClick={switchTo(signup ? "/login" : "/signup")}
+              >
+                {signup ? "Log in" : "Create an inspector account"}
+              </a>
             </p>
-          </div>
-          <form onSubmit={submit} className="account-form">
+          )}
+          {/* CLIENT-OFF: the "I'm joining as a Client / Inspector" picker.
+          <fieldset className="role-picker">…</fieldset> */}
+          <form onSubmit={submit} className="ac-form">
             {!supabaseReady && (
-              <p className="form-error" role="status">
-                Account setup is in progress. Supabase must be connected before
-                you can sign up or log in.
+              <p className="ac-setup" role="status">
+                Accounts are not connected yet. Add the Supabase settings to
+                sign up or log in.
               </p>
             )}
-            {signup && (
+            {signup && !forgot && (
               <>
-                <fieldset className="role-picker">
-                  <legend>I’m joining as a</legend>
-                  {[
-                    {
-                      id: "client",
-                      title: "Client",
-                      desc: "I’m booking an inspection",
-                      Icon: House,
-                    },
-                    {
-                      id: "inspector",
-                      title: "Inspector",
-                      desc: "I carry out inspections",
-                      Icon: ClipboardCheck,
-                    },
-                  ].map(({ id, title, desc, Icon }) => (
-                    <label
-                      key={id}
-                      className={"role-option " + (role === id ? "chosen" : "")}
-                    >
-                      <input
-                        type="radio"
-                        name="role"
-                        value={id}
-                        checked={role === id}
-                        onChange={() => setRole(id)}
-                      />
-                      <div className="role-top">
-                        <Icon size={23} />
-                        <span className="radio-circle">
-                          {role === id && <span />}
-                        </span>
-                      </div>
-                      <strong>{title}</strong>
-                      <span>{desc}</span>
-                    </label>
-                  ))}
-                </fieldset>
-                <p className="role-explanation">
-                  {role === "client"
-                    ? "For home buyers, property owners, and people arranging an inspection."
-                    : "For professionals inspecting residential or commercial properties. Your credentials can be added later."}
-                </p>
-                <label>
-                  Full name
+                <label className="n-field">
+                  <span>Full name</span>
                   <input
                     name="name"
                     autoComplete="name"
-                    placeholder="Your full name"
                     minLength={2}
                     maxLength={100}
                     required
                     disabled={busy}
                   />
                 </label>
-                {role === "inspector" && (
-                  <label>
-                    Company name <span className="optional">(optional)</span>
-                    <input
-                      name="company"
-                      autoComplete="organization"
-                      placeholder="Your inspection company"
-                      maxLength={120}
-                      disabled={busy}
-                    />
-                  </label>
-                )}
-              </>
-            )}
-            <label>
-              Email address
-              <input
-                name="email"
-                type="email"
-                autoComplete="email"
-                placeholder="you@example.com"
-                maxLength={254}
-                required
-                disabled={busy}
-              />
-            </label>
-            <label>
-              Password
-              <div className="password-input">
-                <input
-                  name="password"
-                  type={show ? "text" : "password"}
-                  autoComplete={signup ? "new-password" : "current-password"}
-                  placeholder={
-                    signup ? "Create a password" : "Enter your password"
-                  }
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  minLength={signup ? 10 : undefined}
-                  maxLength={128}
-                  required
-                  disabled={busy}
-                  aria-describedby={signup ? "password-help" : undefined}
-                />
-                <button
-                  type="button"
-                  aria-label={show ? "Hide password" : "Show password"}
-                  aria-pressed={show}
-                  onClick={() => setShow(!show)}
-                >
-                  {show ? <EyeOff size={19} /> : <Eye size={19} />}
-                </button>
-              </div>
-            </label>
-            {signup && (
-              <>
-                <p id="password-help" className="field-hint">
-                  At least 10 characters. A few memorable words work well.
-                </p>
-                <label>
-                  Confirm password
+                <label className="n-field">
+                  <span>Company (optional)</span>
                   <input
-                    name="confirm"
-                    type={show ? "text" : "password"}
-                    autoComplete="new-password"
-                    placeholder="Enter your password again"
-                    required
+                    name="company"
+                    autoComplete="organization"
+                    maxLength={120}
                     disabled={busy}
                   />
                 </label>
               </>
             )}
+            <label className="n-field">
+              <span>Email</span>
+              <input
+                name="email"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                maxLength={254}
+                required
+                disabled={busy}
+              />
+            </label>
+            {!forgot && (
+              <label className="n-field">
+                <span>Password</span>
+                <span className="ac-password">
+                  <input
+                    name="password"
+                    type={show ? "text" : "password"}
+                    autoComplete={signup ? "new-password" : "current-password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    minLength={signup ? 10 : undefined}
+                    maxLength={128}
+                    required
+                    disabled={busy}
+                    aria-describedby={signup ? "password-help" : undefined}
+                  />
+                  <button
+                    type="button"
+                    className="n-icon-btn"
+                    aria-label={show ? "Hide password" : "Show password"}
+                    aria-pressed={show}
+                    onClick={() => setShow(!show)}
+                  >
+                    {show ? <EyeOff size={20} /> : <Eye size={20} />}
+                  </button>
+                </span>
+                {signup && (
+                  <small id="password-help">At least 10 characters.</small>
+                )}
+              </label>
+            )}
+            {!signup && !forgot && (
+              <button
+                type="button"
+                className="ac-forgot n-link"
+                onClick={() => {
+                  setForgot(true);
+                  setError("");
+                  setNotice("");
+                }}
+              >
+                Forgot password?
+              </button>
+            )}
             {notice && (
-              <p className="confirmation-notice" role="status">
-                {notice}
+              <p className="n-ok" role="status">
+                <Check size={18} aria-hidden="true" /> {notice}
               </p>
             )}
             {error && (
-              <p className="form-error" role="alert">
-                {error}
+              <p className="n-alert" role="alert">
+                <CircleAlert size={18} aria-hidden="true" /> {error}
               </p>
             )}
             <button
               type="submit"
               disabled={busy || !supabaseReady}
-              className="button button-dark submit-account"
+              className={"n-btn is-block" + (busy ? " is-busy" : "")}
             >
               {busy
                 ? "One moment…"
-                : signup
-                  ? `Create ${role} account`
-                  : "Log in"}
+                : forgot
+                  ? "Email me a reset link"
+                  : signup
+                    ? "Create account"
+                    : "Log in"}
             </button>
-            <p className="local-account-note">
-              Your account is managed by Supabase. Your role determines which
-              workspace opens after login.
-            </p>
+            {forgot && (
+              <button
+                type="button"
+                className="n-btn is-ghost"
+                onClick={() => {
+                  setForgot(false);
+                  setNotice("");
+                }}
+              >
+                Back to log in
+              </button>
+            )}
           </form>
-          <div className="account-form-footer">
-            <ShieldCheck size={16} />
-            <span>
-              {signup
-                ? "Your role helps us personalise your workspace."
-                : "No need to select a role. Your account remembers it."}
-            </span>
-          </div>
+          <p className="ac-client">
+            Booking an inspection? You don't need an account: use the link your
+            inspector sent you.
+          </p>
         </div>
-        <footer className="account-footer">
-          © {new Date().getFullYear()} Nidel Inspect{" "}
-          <span>Every detail. A clearer picture.</span>
-        </footer>
       </section>
     </main>
   );

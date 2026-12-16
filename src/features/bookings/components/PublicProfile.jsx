@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
   ArrowRight,
-  CalendarDays,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -16,6 +15,9 @@ import { quietly } from "../../../lib/logger.js";
 import { createReviewService } from "../../reviews/review-service.js";
 import ReviewsSection from "../../reviews/ReviewsSection.jsx";
 import { averageText, reviewsText } from "../../reviews/review-model.js";
+import { zoneLabel } from "../../inspector-profile/inspector-model.js";
+import PublicFrame from "./PublicFrame.jsx";
+import ShowMore from "../../../components/ShowMore.jsx";
 const unwrap = async (promise) => {
   const { data, error } = await promise;
   if (error) throw error;
@@ -228,20 +230,15 @@ export function AvailabilityCalendar({ id, timezone, api = profileApi }) {
     ).getDate(),
     offset = (new Date(start + "T12:00:00").getDay() + 6) % 7;
   const captions = {
-    available: "Available",
+    available: "Open",
     limited: "Partly booked",
     booked: "Fully booked",
-    unavailable: "Unavailable",
+    unavailable: "Closed",
   };
   return (
     <section className="ip-card ip-calendar">
-      <div className="ip-section-title">
-        <CalendarDays size={21} />
-        <h2>Availability</h2>
-      </div>
-      <p className="ip-muted">
-        Times shown in {timezone || "America/Toronto"}.
-      </p>
+      <h2 className="ip-cal-title">Open days</h2>
+      <p className="ip-muted">{zoneLabel(timezone || "America/Toronto")}.</p>
       <div className="ip-month">
         <button
           aria-label="Previous month"
@@ -253,7 +250,7 @@ export function AvailabilityCalendar({ id, timezone, api = profileApi }) {
           <ChevronLeft size={18} />
         </button>
         <strong>
-          {month.toLocaleDateString("en-CA", {
+          {month.toLocaleDateString("en-US", {
             month: "long",
             year: "numeric",
           })}
@@ -309,19 +306,37 @@ export function AvailabilityCalendar({ id, timezone, api = profileApi }) {
           ? "Checking live availability…"
           : error ||
             (selected
-              ? `${selected.day} · ${captions[selected.status]}`
-              : "Select a day to see its status.")}
-      </p>
-      <p className="ip-muted">
-        Available means there is an opening of at least 30 minutes. Your
-        inspection duration, travel buffer and final appointment are checked
-        during booking.
+              ? `${new Date(selected.day + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}: ${captions[selected.status]}`
+              : "Tap a day to see if it's open.")}
       </p>
     </section>
   );
 }
-export function ProfessionalProfile({ record, api = profileApi, onBook }) {
+// What a service costs, as the inspector listed it.
+export function priceLabel(price, currency = "CAD") {
+  const base = Number(price?.base);
+  const fmt = (n) =>
+    new Intl.NumberFormat(currency === "USD" ? "en-US" : "en-CA", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 0,
+    }).format(n);
+  if (price?.mode === "fixed" && base > 0) return fmt(base);
+  if (price?.mode === "area" && base > 0) return "From " + fmt(base);
+  return "Quote";
+}
+
+// THE INSPECTOR'S BOOKING PAGE (/inspectors/<id>): who they are, what they
+// inspect and charge, where they work, their reviews, and "Book an
+// inspection" (no account needed).
+export function ProfessionalProfile({
+  record,
+  api = profileApi,
+  bookHref,
+  onBook,
+}) {
   const p = record.profile,
+    currency = p.country === "US" ? "USD" : "CAD",
     [share, setShare] = useState(""),
     // { average, total, stars }; null while loading or when reviews are not set up.
     [rating, setRating] = useState(null);
@@ -346,198 +361,195 @@ export function ProfessionalProfile({ record, api = profileApi, onBook }) {
     };
   }, [record.id, api]);
   const rated = rating?.total > 0;
+  const first = p.name?.split(" ")[0] || "your inspector";
   useEffect(() => {
     const previous = document.title;
-    document.title = `${p.name} | ${p.company || "Inspector"} | NIDEL INSPECT`;
+    document.title = `${p.name} · Book a home inspection | NIDEL Inspect`;
     return () => {
       document.title = previous;
     };
-  }, [p.name, p.company]);
+  }, [p.name]);
+  // CLIENT-OFF: booking used to need a client account:
+  // "/dashboard/client?inspector=" + encodeURIComponent(record.id)
   const booking =
-    "/dashboard/client?inspector=" + encodeURIComponent(record.id);
+    bookHref || "/inspectors/" + encodeURIComponent(record.id) + "/book";
+  const accepting = p.availability === "accepting";
+  const link = location.origin + "/inspectors/" + encodeURIComponent(record.id);
+  async function shareProfile() {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: p.name, url: link });
+        return;
+      } catch (e) {
+        if (e?.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(link);
+      setShare("Link copied");
+    } catch {
+      setShare(link);
+    }
+  }
+  const bookButton = (className = "n-btn") =>
+    accepting ? (
+      <a
+        className={className}
+        href={booking}
+        onClick={
+          onBook
+            ? (e) => {
+                e.preventDefault();
+                onBook();
+              }
+            : undefined
+        }
+      >
+        Book an inspection <ArrowRight size={18} aria-hidden="true" />
+      </a>
+    ) : (
+      <p className="pp-paused">{first} isn't taking new requests right now.</p>
+    );
+  const areas = [...new Set([p.city, ...(p.serviceAreas || [])])].filter(
+    Boolean,
+  );
   return (
-    <div className="ip-page">
-      <nav className="ip-nav">
-        <a href="/" className="ip-brand">
-          NIDEL <span>INSPECT</span>
-        </a>
-        <button
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(
-                location.origin +
-                  "/inspectors/" +
-                  encodeURIComponent(record.id),
-              );
-              setShare("Profile link copied");
-            } catch {
-              setShare(
-                "Profile link: " +
-                  location.origin +
-                  "/inspectors/" +
-                  encodeURIComponent(record.id),
-              );
-            }
-          }}
-        >
-          <Share2 size={16} /> Share profile
+    <PublicFrame
+      right={
+        <button className="n-btn is-ghost is-small" onClick={shareProfile}>
+          <Share2 size={17} aria-hidden="true" /> {share || "Share"}
         </button>
-      </nav>
-      <main className="ip-shell">
-        <header className="ip-hero">
-          <div className="ip-cover">
-            <span>MEET YOUR INSPECTOR</span>
-            <span>Property insights. Confident decisions.</span>
-          </div>
-          <div className="ip-identity">
+      }
+    >
+      <main className="pp">
+        <header className="pp-card">
+          <div className="pp-id">
             <ProfileAvatar name={p.name} path={p.photoPath} api={api} />
-            <div className="ip-heading">
-              <span className="ip-eyebrow">
-                {p.company || "Independent inspector"}
-              </span>
+            <div className="pp-who">
               <h1>{p.name}</h1>
-              <p>
-                <MapPin size={17} />
-                {p.city}, {p.province}
-                {rating && (
-                  <a
-                    href="#reviews"
-                    className={"ip-rating" + (rated ? "" : " is-new")}
-                  >
-                    {rated && (
-                      <>
-                        <Star size={17} aria-hidden="true" />
-                        <strong>{averageText(rating.average)}</strong>
-                      </>
-                    )}
-                    <span>
-                      {rated ? reviewsText(rating.total) : "No reviews yet"}
-                    </span>
-                  </a>
-                )}
+              <p className="pp-company">
+                {p.company || "Independent home inspector"}
               </p>
-            </div>
-            <div className="ip-identity-actions">
-              <span
-                className={
-                  "ip-status " +
-                  (p.availability === "accepting" ? "" : "paused")
-                }
-              >
-                <i />
-                {p.availability === "accepting"
-                  ? "Accepting requests"
-                  : "Bookings paused"}
-              </span>
-              {rated && (
-                <a href="#reviews" className="ip-reviews-button">
-                  <Star size={16} aria-hidden="true" /> Reviews ({rating.total})
+              <p className="pp-where">
+                <MapPin size={17} aria-hidden="true" />
+                {p.city}, {p.province}
+              </p>
+              {rating && (
+                <a href="#reviews" className="pp-rating">
+                  {rated ? (
+                    <>
+                      <Star size={17} aria-hidden="true" />
+                      <strong>{averageText(rating.average)}</strong>
+                      <span>· {reviewsText(rating.total)}</span>
+                    </>
+                  ) : (
+                    <span>No reviews yet</span>
+                  )}
                 </a>
               )}
             </div>
           </div>
-          <div className={"ip-facts" + (rated ? " has-rating" : "")}>
+          <dl className="n-grid pp-facts">
             <div>
-              <strong>{p.years || "Not listed"}</strong>
-              <span>Years in practice</span>
+              <dt>Status</dt>
+              <dd className={accepting ? "is-open" : "is-paused"}>
+                {accepting ? "Taking requests" : "Not taking requests"}
+              </dd>
             </div>
             <div>
-              <strong>
+              <dt>Report in</dt>
+              <dd>
                 {p.turnaround
-                  ? `${p.turnaround} business days`
-                  : "Ask inspector"}
-              </strong>
-              <span>Report turnaround</span>
+                  ? `${p.turnaround} business day${p.turnaround === "1" ? "" : "s"}`
+                  : "Ask"}
+              </dd>
             </div>
             <div>
-              <strong>{(p.languages || []).join(", ") || "Not listed"}</strong>
-              <span>Languages spoken</span>
+              <dt>Experience</dt>
+              <dd>{p.years ? `${p.years} years` : "Not listed"}</dd>
             </div>
-            {rated && (
-              <div>
-                <strong>{averageText(rating.average)} out of 5</strong>
-                <span>
-                  From{" "}
-                  {rating.total === 1
-                    ? "1 verified inspection"
-                    : `${rating.total} verified inspections`}
+            <div>
+              <dt>Languages</dt>
+              <dd>{(p.languages || []).join(", ") || "English"}</dd>
+            </div>
+          </dl>
+          {(p.licenceStatus === "licensed" ||
+            p.insuranceStatus === "insured") && (
+            <p className="pp-creds">
+              {p.licenceStatus === "licensed" && (
+                <span className="pp-cred">
+                  <Check size={15} aria-hidden="true" /> Licensed
                 </span>
-              </div>
-            )}
-          </div>
+              )}
+              {p.insuranceStatus === "insured" && (
+                <span className="pp-cred">
+                  <Check size={15} aria-hidden="true" /> Insured
+                </span>
+              )}
+              <small>As stated by the inspector</small>
+            </p>
+          )}
+          <div className="pp-cta">{bookButton("n-btn is-block")}</div>
         </header>
-        <p role="status" className="ip-share-status">
-          {share}
-        </p>
-        <div className="ip-layout">
-          <div className="ip-main">
-            <section className="ip-card">
-              <span className="ip-eyebrow">A little introduction</span>
-              <h2>About {p.name?.split(" ")[0] || "your inspector"}</h2>
-              <p className="ip-bio">
-                {p.bio ||
-                  "Contact this inspector to learn more about their approach."}
+
+        <div className="pp-layout">
+          <div className="pp-main">
+            <section className="pp-section" aria-labelledby="pp-services">
+              <h2 id="pp-services">Inspections & prices</h2>
+              <ShowMore items={p.services || []} limit={5} noun="inspections">
+                {(shown) => (
+                  <ul className="pp-services">
+                    {shown.map((s) => (
+                      <li key={s}>
+                        <span>
+                          <strong>{s}</strong>
+                          {p.experience?.[s] && (
+                            <small>{p.experience[s]}</small>
+                          )}
+                        </span>
+                        <b>{priceLabel(p.pricing?.[s], currency)}</b>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </ShowMore>
+              <p className="n-muted pp-small">
+                Prices in {currency}. {first} confirms the final fee for your
+                property before the inspection.
               </p>
             </section>
-            <section className="ip-card">
-              <h2>Services & pricing</h2>
-              <p className="ip-muted">
-                Choose a general inspection, specific services, or a combination
-                when requesting a booking.
-              </p>
-              <div className="ip-services">
-                {(p.services || []).map((s) => {
-                  const price = p.pricing?.[s];
-                  return (
-                    <div className="ip-service" key={s}>
-                      <div className="ip-service-icon">
-                        <Check size={18} />
-                      </div>
-                      <div>
-                        <h3>{s}</h3>
-                        <p>
-                          {p.experience?.[s]
-                            ? `${p.experience[s]} · Inspector-reported experience`
-                            : "Ask about experience with this service"}
-                        </p>
-                      </div>
-                      <strong>
-                        {price?.mode === "fixed" && Number(price.base) > 0
-                          ? `$${Number(price.base).toLocaleString("en-CA")} CAD`
-                          : price?.mode === "area" && Number(price.base) > 0
-                            ? `From $${Number(price.base).toLocaleString("en-CA")} CAD`
-                            : "Request a quote"}
-                      </strong>
-                    </div>
-                  );
-                })}
-              </div>
-              <p className="ip-muted">
-                Listed prices are estimates. Property details, selected services
-                and any additional fees are confirmed in your proposal.
-              </p>
+
+            {p.bio && (
+              <section className="pp-section" aria-labelledby="pp-about">
+                <h2 id="pp-about">About {first}</h2>
+                <p className="pp-bio">{p.bio}</p>
+              </section>
+            )}
+
+            <section className="pp-section" aria-labelledby="pp-areas">
+              <h2 id="pp-areas">Where & what</h2>
+              <h3 className="n-label">Service areas</h3>
+              <ShowMore items={areas} limit={8} noun="areas">
+                {(shown) => (
+                  <p className="pp-tags">
+                    {shown.map((s) => (
+                      <span key={s}>{s}</span>
+                    ))}
+                  </p>
+                )}
+              </ShowMore>
+              <h3 className="n-label">Property types</h3>
+              <ShowMore items={p.propertyTypes || []} limit={6} noun="types">
+                {(shown) => (
+                  <p className="pp-tags">
+                    {shown.map((s) => (
+                      <span key={s}>{s}</span>
+                    ))}
+                  </p>
+                )}
+              </ShowMore>
             </section>
-            <section className="ip-card">
-              <h2>Where & what I inspect</h2>
-              <h3>Service areas</h3>
-              <div className="ip-tags">
-                {[...new Set([p.city, ...(p.serviceAreas || [])])]
-                  .filter(Boolean)
-                  .map((s) => (
-                    <span key={s}>
-                      <MapPin size={14} />
-                      {s}
-                    </span>
-                  ))}
-              </div>
-              <h3>Property types</h3>
-              <div className="ip-tags">
-                {(p.propertyTypes || []).map((s) => (
-                  <span key={s}>{s}</span>
-                ))}
-              </div>
-            </section>
-            {/* Reviews come last, after everything the inspector wrote. */}
+
             {rating && (
               <ReviewsSection
                 inspectorId={record.id}
@@ -546,51 +558,26 @@ export function ProfessionalProfile({ record, api = profileApi, onBook }) {
                 api={api}
               />
             )}
-            <p className="ip-disclosure">
-              Professional details are supplied by the inspector. NIDEL does not
-              independently verify qualifications through this profile.
+            <p className="pp-disclosure">
+              The inspector wrote this profile. NIDEL does not check licences or
+              insurance.
             </p>
           </div>
-          <aside>
-            <section className="ip-card ip-booking">
-              <span className="ip-eyebrow">Your next step</span>
-              <h2>Let's plan your inspection.</h2>
-              {rated && (
-                <span className="ip-booking-rating">
-                  <Star size={16} aria-hidden="true" />
-                  <strong>{averageText(rating.average)}</strong> ·{" "}
-                  {rating.total === 1
-                    ? "1 verified review"
-                    : `${rating.total} verified reviews`}
-                </span>
-              )}
-              <p>
-                Select your services and property details, then request a time
-                that works for you.
-              </p>
-              {p.availability === "accepting" ? (
-                <a
-                  className="ip-cta"
-                  href={booking}
-                  onClick={
-                    onBook
-                      ? (e) => {
-                          e.preventDefault();
-                          onBook();
-                        }
-                      : undefined
-                  }
-                >
-                  Request an inspection <ArrowRight size={18} />
-                </a>
-              ) : (
-                <p className="ip-paused">
-                  This inspector is not accepting new requests right now.
-                </p>
-              )}
-              <small>
-                A request is confirmed after the proposal is accepted.
-              </small>
+          <aside className="pp-side">
+            <section className="pp-section pp-book" aria-labelledby="pp-how">
+              <h2 id="pp-how">How booking works</h2>
+              <ol className="pp-steps">
+                <li>
+                  <b>1</b> Tell {first} what and where. No account needed.
+                </li>
+                <li>
+                  <b>2</b> Pick a day and a start time.
+                </li>
+                <li>
+                  <b>3</b> {first} confirms the time and fee by email.
+                </li>
+              </ol>
+              {bookButton("n-btn is-block")}
             </section>
             <AvailabilityCalendar
               id={record.id}
@@ -600,9 +587,9 @@ export function ProfessionalProfile({ record, api = profileApi, onBook }) {
           </aside>
         </div>
       </main>
-      <footer className="ip-footer">
-        NIDEL INSPECT <span>Clear information. A confident next step.</span>
-      </footer>
-    </div>
+      {accepting && (
+        <div className="n-actionbar is-bare pp-sticky">{bookButton()}</div>
+      )}
+    </PublicFrame>
   );
 }

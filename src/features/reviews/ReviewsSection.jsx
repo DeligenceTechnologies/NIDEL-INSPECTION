@@ -55,7 +55,7 @@ export default function ReviewsSection({ inspectorId, name, summary, api }) {
       <h2 id="rv-public-title">Reviews</h2>
       <p className="ip-muted">
         Only clients who completed an inspection with {firstName(name)} through
-        NiDel can leave a review.
+        NIDEL can leave a review.
       </p>
       {total > 0 ? (
         <div className="rv-summary">
@@ -170,7 +170,7 @@ export default function ReviewsSection({ inspectorId, name, summary, api }) {
       )}
       {total > 0 && (
         <p className="rv-footnote">
-          {reviewsText(total)}. Every review is shown; NiDel only removes
+          {reviewsText(total)}. Every review is shown; NIDEL only removes
           reviews that break its rules.
         </p>
       )}

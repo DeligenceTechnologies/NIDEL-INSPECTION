@@ -89,3 +89,129 @@ export function credentialReminders(data, today) {
       : [];
   });
 }
+
+// "Alex Morgan" -> "AM".
+export const initials = (name = "") =>
+  String(name)
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((x) => x[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase() || "N";
+
+const DAY = 86400000;
+const parts = (instant, timeZone) =>
+  Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    })
+      .formatToParts(new Date(instant))
+      .map((p) => [p.type, p.value]),
+  );
+const dayOf = (instant, timeZone) => {
+  const p = parts(instant, timeZone);
+  return `${p.year}-${p.month}-${p.day}`;
+};
+
+// "Today · 10:00 AM", "Tomorrow · 2:30 PM", "Tue, Dec 16 · 9:00 AM"
+// (in the inspection's time zone).
+export function whenLabel(
+  instant,
+  timeZone = "America/Toronto",
+  now = Date.now(),
+) {
+  if (!instant) return "";
+  const time = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(instant));
+  const day = dayOf(instant, timeZone);
+  if (day === dayOf(now, timeZone)) return `Today · ${time}`;
+  if (day === dayOf(now + DAY, timeZone)) return `Tomorrow · ${time}`;
+  const date = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    ...(day.slice(0, 4) !== dayOf(now, timeZone).slice(0, 4)
+      ? { year: "numeric" }
+      : {}),
+  }).format(new Date(instant));
+  return `${date} · ${time}`;
+}
+
+// Short date for progress steps and link expiry, e.g. "Dec 16".
+export const shortDate = (instant, timeZone = "America/Toronto") =>
+  instant
+    ? new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        month: "short",
+        day: "numeric",
+      }).format(new Date(instant))
+    : "";
+
+// The inspection to get ready for: the next confirmed (or started) one that
+// has not ended more than 4 hours ago.
+export function nextInspection(requests = [], now = Date.now()) {
+  return (
+    requests
+      .filter(
+        (r) =>
+          ["confirmed", "in_progress"].includes(r.status) &&
+          Date.parse(r.ends_at) > now - 4 * 3600000,
+      )
+      .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0] ||
+    null
+  );
+}
+
+// Confirmed and started inspections by day (YYYY-MM-DD in the inspector's
+// time zone), for the calendar.
+export function appointmentsByDay(requests = [], timeZone = "America/Toronto") {
+  const out = {};
+  for (const r of requests) {
+    if (
+      !["confirmed", "in_progress", "completed", "requested"].includes(r.status)
+    )
+      continue;
+    (out[dayOf(r.starts_at, timeZone)] ||= []).push(r);
+  }
+  for (const k of Object.keys(out))
+    out[k].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  return out;
+}
+
+// "Good morning", "Good afternoon" or "Good evening" in the inspector's zone.
+export function greeting(now = Date.now(), timeZone = "America/Toronto") {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hour: "numeric",
+      hourCycle: "h23",
+    }).format(new Date(now)),
+  );
+  return hour < 12
+    ? "Good morning"
+    : hour < 18
+      ? "Good afternoon"
+      : "Good evening";
+}
+
+// The public booking page of an inspector.
+export const bookingLink = (id, origin = globalThis.location?.origin || "") =>
+  `${origin}/inspectors/${id}`;
+
+// Map and phone links for the request page and the next-inspection card.
+export const mapsLink = (d = {}) =>
+  "https://www.google.com/maps/search/?api=1&query=" +
+  encodeURIComponent(
+    [d.address, d.city, d.province, d.postal].filter(Boolean).join(", "),
+  );
+export const telLink = (phone = "") =>
+  "tel:" + String(phone).replace(/[^\d+]/g, "");

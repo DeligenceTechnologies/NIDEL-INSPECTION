@@ -1,3 +1,10 @@
+/*
+CLIENT-OFF: this file belongs to client accounts, which are switched off while
+NIDEL is inspector-only. Nothing opens it now (see src/app/AppRouter.jsx);
+it is kept unchanged so client accounts can come back later.
+Inspectors use features/bookings/components/InspectorRequest.jsx and
+features/inspector-workspace/InspectorWorkspace.jsx instead.
+*/
 import React, { useEffect, useState } from "react";
 import { MapPin, Search, ArrowLeft, ArrowRight, Star } from "lucide-react";
 import { ProfileAvatar, ProfessionalProfile } from "./PublicProfile.jsx";

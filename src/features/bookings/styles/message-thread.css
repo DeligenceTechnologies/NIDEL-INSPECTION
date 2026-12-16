@@ -2,7 +2,7 @@
 .bk-assignment .bk-chat-composer {
   margin-top: 20px;
   padding-top: 18px;
-  border-top: 1px solid #e3e9db;
+  border-top: 1px solid var(--border);
 }
 .bk-assignment .bk-chat-composer label {
   display: grid;
@@ -14,16 +14,16 @@
   box-sizing: border-box;
   min-height: 96px;
   resize: vertical;
-  border: 1px solid #cbd6c5;
-  border-radius: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
   padding: 12px 14px;
   background: #ffffff;
-  color: #26382e;
+  color: var(--text);
   font: inherit;
   line-height: 1.6;
 }
 .bk-assignment .bk-chat-composer textarea:focus-visible {
-  outline: 2px solid #526b45;
+  outline: 2px solid var(--text-2);
   outline-offset: 2px;
 }
 .bk-assignment .bk-chat-composer-actions {
@@ -36,7 +36,7 @@
 }
 .bk-assignment .bk-chat-composer-actions small,
 .bk-assignment .bk-chat-sent {
-  color: #526b45;
+  color: var(--text-2);
   font-size: 12px;
 }
 .bk-assignment .bk-chat-composer button {
@@ -57,7 +57,7 @@
 }
 .bk-assignment .bk-updates-panel {
   padding-left: 24px;
-  border-left: 1px solid #e3e9db;
+  border-left: 1px solid var(--border);
 }
 .bk-assignment .bk-conversation-layout h4 {
   margin: 0 0 6px;
@@ -69,12 +69,12 @@
 .bk-assignment .bk-conversation-layout h4 span {
   font-size: 11px;
   padding: 2px 8px;
-  border-radius: 20px;
-  background: #eff2eb;
-  color: #526b45;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  color: var(--text-2);
 }
 .bk-assignment .bk-conversation-description {
-  color: #647263;
+  color: var(--text-3);
   font-size: 12px;
   margin: 0 0 20px;
 }
@@ -89,7 +89,7 @@
   overflow-y: auto;
 }
 .bk-assignment .bk-updates-list:focus-visible {
-  outline: 2px solid #526b45;
+  outline: 2px solid var(--text-2);
   outline-offset: 3px;
 }
 @media (max-width: 760px) {
@@ -99,7 +99,7 @@
   .bk-assignment .bk-updates-panel {
     padding: 24px 0 0;
     border-left: 0;
-    border-top: 1px solid #e3e9db;
+    border-top: 1px solid var(--border);
   }
 }
 .bk-assignment .bk-chat-thread {
@@ -125,13 +125,13 @@
   max-width: 82%;
   padding: 14px 18px;
   border-radius: 18px 18px 18px 4px;
-  background: #eff2eb;
-  color: #26382e;
+  background: var(--surface-2);
+  color: var(--text);
   overflow-wrap: anywhere;
   text-align: left;
 }
 .bk-assignment .is-own .bk-chat-bubble {
-  background: #173f34;
+  background: var(--brand);
   color: #ffffff;
   border-radius: 18px 18px 4px 18px;
 }
@@ -161,7 +161,7 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  color: #647263;
+  color: var(--text-3);
   font-size: 11px;
   line-height: 1.6;
   margin: 0;
@@ -180,7 +180,7 @@
 }
 .bk-assignment .bk-chat-empty {
   padding: 40px 0;
-  color: #647263;
+  color: var(--text-3);
   text-align: center;
 }
 @media (max-width: 600px) {

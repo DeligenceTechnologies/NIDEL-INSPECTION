@@ -23,7 +23,7 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   overflow: hidden;
 }
 .rv-star-empty {
-  fill: #d5dccf;
+  fill: #ffffff;
 }
 .rv-star-full {
   fill: #e0a21b;
@@ -44,39 +44,39 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   padding: 0;
   margin: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: none;
   cursor: pointer;
   transition: transform 0.12s;
 }
 .bk-root .rv-picker button:hover,
 .rv-picker button:hover {
-  background: #f7f5ea;
+  background: var(--surface-2);
   transform: scale(1.06);
 }
 .rv-picker button:focus-visible {
-  outline: 3px solid #8aaa4f;
+  outline: 3px solid var(--text-3);
   outline-offset: 1px;
 }
 
 /* Badges in the booking lists and on the inspection page */
 .bk-badge.review_pending {
-  background: #fff7e9;
+  background: #ffffff;
   color: #7a5a22;
   border-color: #ecddc1;
 }
 .bk-badge.reviewed {
-  background: #2f7a4b;
+  background: var(--brand);
   color: #fff;
-  border-color: #2f7a4b;
+  border-color: var(--brand);
 }
 .bk-request .rv-rate-cta {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  border-radius: 9px;
-  background: #163e32;
+  border-radius: var(--radius);
+  background: var(--brand);
   color: #fff;
   font-size: 13px;
   font-weight: 600;
@@ -106,16 +106,16 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   gap: 16px;
   margin: 0 0 18px;
   padding: 26px 28px;
-  border: 1px solid #e0e6d9;
-  border-radius: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
   background: #fff;
-  box-shadow: 0 14px 34px -26px #143f3240;
+  box-shadow: 0 14px 34px -26px #17181a40;
 }
 .rv-card h3 {
   margin: 3px 0 0;
-  font-size: 20px;
+  font-size: 17px;
   letter-spacing: -0.01em;
-  color: #163e32;
+  color: var(--text);
 }
 .rv-card-head {
   display: flex;
@@ -140,15 +140,15 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: #e5eddc;
-  color: #476039;
+  background: var(--bg);
+  color: var(--text-2);
   font-weight: 600;
 }
 .rv-verified {
   padding: 4px 10px;
-  border-radius: 20px;
-  background: #eef5e4;
-  color: #4a6540;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  color: var(--text-2);
   font-size: 11.5px;
   font-weight: 600;
   white-space: nowrap;
@@ -167,7 +167,7 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
 .ip-card p.rv-body,
 .iw-app p.rv-body {
   margin: 0;
-  color: #2f4a3e;
+  color: var(--text-2);
   font-size: 15px;
   line-height: 1.6;
   white-space: pre-line;
@@ -176,7 +176,7 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
 .rv-muted,
 .bk-root small.rv-muted {
   display: block;
-  color: #657065;
+  color: var(--text-3);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -184,11 +184,11 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   display: grid;
   gap: 4px;
   padding: 12px 16px;
-  border-radius: 10px;
-  background: #f5f7f0;
+  border-radius: var(--radius);
+  background: var(--surface-2);
 }
 .rv-reply strong {
-  color: #284c39;
+  color: var(--text-2);
   font-size: 13px;
 }
 .rv-reply p,
@@ -196,7 +196,7 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
 .ip-card .rv-reply p,
 .iw-app .rv-reply p {
   margin: 0;
-  color: #3d5446;
+  color: var(--text-2);
   font-size: 14px;
   line-height: 1.55;
   white-space: pre-line;
@@ -207,8 +207,8 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   margin: 0;
   padding: 10px 14px;
   border: 1px solid #ecddc1;
-  border-radius: 10px;
-  background: #fff7e9;
+  border-radius: var(--radius);
+  background: #ffffff;
   color: #7a5a22;
   font-size: 13px;
 }
@@ -219,8 +219,8 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   margin: 0 0 12px;
   padding: 10px 14px;
   border: 1px solid #eac9bd;
-  border-radius: 8px;
-  background: #fff4ef;
+  border-radius: var(--radius);
+  background: var(--surface-2);
   color: #9b4330;
   font-size: 14px;
 }
@@ -228,10 +228,10 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
 .iw-app p.rv-notice {
   margin: 0 0 14px;
   padding: 10px 14px;
-  border: 1px solid #cfe2d3;
-  border-radius: 8px;
-  background: #f3f8f2;
-  color: #2f6b4c;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text-2);
   font-size: 14px;
 }
 .rv-actions {
@@ -251,27 +251,27 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   min-height: 42px;
   margin: 0;
   padding: 0 18px;
-  border: 1px solid #d5ddcf;
-  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   background: #fff;
-  color: #284c39;
+  color: var(--text-2);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
 .rv-actions .rv-primary {
-  border-color: #163e32;
-  background: #163e32;
+  border-color: var(--brand);
+  background: var(--brand);
   color: #fff;
 }
 .rv-actions .rv-primary:hover:not(:disabled) {
-  border-color: #285943;
-  background: #285943;
+  border-color: var(--text);
+  background: var(--brand);
 }
 .rv-actions .rv-secondary:hover:not(:disabled),
 .rv-public .rv-more:hover {
-  background: #f3f6ed;
+  background: var(--surface-2);
 }
 .rv-actions button:disabled,
 .rv-confirm button:disabled {
@@ -289,8 +289,8 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   gap: 10px;
   padding: 12px 14px;
   border: 1px solid #edcfc5;
-  border-radius: 10px;
-  background: #fff7f4;
+  border-radius: var(--radius);
+  background: #ffffff;
   font-size: 14px;
 }
 .rv-confirm .rv-danger {
@@ -307,7 +307,7 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   padding: 0 8px;
   border: 0;
   background: none;
-  color: #657065;
+  color: var(--text-3);
   font: inherit;
   font-size: 13px;
   text-decoration: underline;
@@ -334,12 +334,12 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
 }
 .rv-comment > span,
 .rv-respond label > span {
-  color: #173c32;
+  color: var(--text);
   font-size: 14px;
   font-weight: 600;
 }
 .rv-comment em {
-  color: #657065;
+  color: var(--text-3);
   font-style: normal;
   font-weight: 400;
 }
@@ -351,10 +351,10 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   width: 100%;
   min-height: 0;
   padding: 12px 14px;
-  border: 1px solid #d5ddcf;
-  border-radius: 10px;
-  background: #fcfdf9;
-  color: #173c32;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #ffffff;
+  color: var(--text);
   font: inherit;
   font-size: 14px;
   line-height: 1.55;
@@ -362,7 +362,7 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
 }
 .rv-comment textarea:focus-visible,
 .rv-respond textarea:focus-visible {
-  outline: 3px solid #8aaa4f;
+  outline: 3px solid var(--text-3);
   outline-offset: 2px;
 }
 .rv-comment small,
@@ -371,7 +371,7 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  color: #657065;
+  color: var(--text-3);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -383,9 +383,9 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
 .bk-root p.rv-later {
   margin: 0 0 18px;
   padding: 14px 18px;
-  border: 1px dashed #d7e4c8;
-  border-radius: 12px;
-  color: #3d5446;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-2);
   font-size: 14px;
 }
 .rv-later button,
@@ -396,7 +396,7 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   padding: 0;
   border: 0;
   background: none;
-  color: #284c39;
+  color: var(--text-2);
   font: inherit;
   font-weight: 600;
   text-decoration: underline;
@@ -409,7 +409,7 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #173c32;
+  color: var(--text);
   text-decoration: none;
 }
 .ip-heading .ip-rating {
@@ -420,7 +420,7 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   fill: #e0a21b;
 }
 .ip-rating span {
-  color: #616f66;
+  color: var(--text-3);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -443,8 +443,8 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   gap: 8px;
   min-height: 44px;
   padding: 0 18px;
-  border-radius: 10px;
-  background: #163e32;
+  border-radius: var(--radius);
+  background: var(--brand);
   color: #fff;
   font-size: 14px;
   font-weight: 600;
@@ -503,10 +503,9 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   align-items: center;
   gap: 32px;
   margin: 18px 0;
-  padding: 20px;
-  border: 1px solid #e5ebdf;
-  border-radius: 14px;
-  background: #f8faf4;
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
 .rv-summary-score {
   display: grid;
@@ -514,12 +513,12 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   gap: 4px;
 }
 .rv-summary-score strong {
-  color: #163e32;
+  color: var(--text);
   font-size: 44px;
   line-height: 1;
 }
 .rv-summary-score span:last-child {
-  color: #657065;
+  color: var(--text-3);
   font-size: 12px;
 }
 .rv-bars {
@@ -536,7 +535,7 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
 }
 .rv-bars dt {
   width: 52px;
-  color: #3d5446;
+  color: var(--text-2);
 }
 .rv-bars dd {
   display: flex;
@@ -544,19 +543,19 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   align-items: center;
   gap: 10px;
   margin: 0;
-  color: #657065;
+  color: var(--text-3);
 }
 .rv-bar {
   flex: 1;
   height: 8px;
   overflow: hidden;
   border-radius: 4px;
-  background: #e6ebe1;
+  background: var(--bg);
 }
 .rv-bar span {
   display: block;
   height: 100%;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: #e0a21b;
 }
 .rv-filters {
@@ -569,17 +568,17 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
 .rv-filters button {
   min-height: 38px;
   padding: 0 14px;
-  border: 1px solid #dfe6d7;
-  border-radius: 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   background: #fff;
-  color: #294a37;
+  color: var(--text-2);
   font: inherit;
   font-size: 14px;
   cursor: pointer;
 }
 .rv-filters button[aria-pressed="true"] {
-  border-color: #d7e4c8;
-  background: #eaf0e0;
+  border-color: var(--border);
+  background: var(--bg);
   font-weight: 600;
 }
 .rv-list article,
@@ -587,7 +586,7 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   display: grid;
   gap: 8px;
   padding: 20px 0;
-  border-top: 1px solid #edf0e8;
+  border-top: 1px solid var(--border);
 }
 .rv-list-head {
   display: flex;
@@ -609,7 +608,7 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   font-size: 14px;
 }
 .rv-list-head small {
-  color: #657065;
+  color: var(--text-3);
   font-size: 12px;
 }
 .rv-initial {
@@ -619,8 +618,8 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #eef2e9;
-  color: #476039;
+  background: var(--surface-2);
+  color: var(--text-2);
   font-size: 13px;
   font-weight: 600;
 }
@@ -628,14 +627,14 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
 .ip-card p.rv-empty {
   margin: 16px 0;
   padding: 16px;
-  border-radius: 12px;
-  background: #f8faf4;
-  color: #616f66;
+  border-radius: var(--radius);
+  background: #ffffff;
+  color: var(--text-3);
   font-size: 14px;
 }
 .ip-card p.rv-footnote {
   margin: 14px 0 0;
-  color: #6c786a;
+  color: var(--text-3);
   font-size: 12px;
 }
 
@@ -650,12 +649,12 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   display: grid;
   gap: 6px;
   padding: 20px;
-  border: 1px solid #e0e6d9;
-  border-radius: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
   background: #fff;
 }
 .rv-stats span {
-  color: #657065;
+  color: var(--text-3);
   font-size: 13px;
 }
 .rv-stats strong {
@@ -670,13 +669,13 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
 }
 .rv-stats small,
 .iw-app .rv-stats small {
-  color: #657065;
+  color: var(--text-3);
   font-size: 12px;
 }
 .rv-inspector-list {
   padding: 4px 28px;
-  border: 1px solid #e0e6d9;
-  border-radius: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
   background: #fff;
 }
 .rv-inspector-list article:first-child {
@@ -689,18 +688,18 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
 }
 .rv-chip {
   padding: 4px 10px;
-  border-radius: 20px;
-  background: #f0f2ec;
-  color: #4b5a50;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  color: var(--text-2);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .rv-chip.is-new {
-  background: #fff1ec;
+  background: var(--surface-2);
   color: #a3301f;
 }
 .rv-chip.is-hidden {
-  background: #fff7e9;
+  background: #ffffff;
   color: #7a5a22;
 }
 .rv-respond {
@@ -716,14 +715,14 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   justify-items: center;
   gap: 6px;
   padding: 40px 20px;
-  color: #616f66;
+  color: var(--text-3);
   text-align: center;
 }
 .rv-empty-panel svg {
   color: #e0a21b;
 }
 .rv-empty-panel strong {
-  color: #193c33;
+  color: var(--text);
   font-size: 16px;
 }
 .iw-app .rv-empty-panel p {
@@ -739,7 +738,7 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
   align-items: center;
   gap: 6px;
   margin: 4px 0 0;
-  color: #3d5446;
+  color: var(--text-2);
   font-size: 13px;
 }
 .bk-card-rating svg {
@@ -768,11 +767,11 @@ Selectors are doubled (.rv-x .rv-y) where the client (.bk-root), inspector
 .iw-sidebar nav .iw-nav-count {
   margin-left: auto;
   padding: 1px 7px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: #c8452f;
   color: #fff;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 @media (max-width: 650px) {
   .iw-sidebar nav .iw-nav-count {

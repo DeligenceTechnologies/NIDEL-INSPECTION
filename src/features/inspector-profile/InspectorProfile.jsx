@@ -25,8 +25,13 @@ import {
 } from "lucide-react";
 import {
   STEPS,
-  PROVINCES,
-  ZONES,
+  COUNTRIES,
+  countryOf,
+  currencyFor,
+  regionsFor,
+  zonesFor,
+  zoneForRegion,
+  zoneLabel,
   SERVICE_GROUPS,
   PROPERTY_TYPES,
   DAYS,
@@ -40,6 +45,9 @@ import {
 } from "./inspector-model.js";
 import { inspectorService, profileError } from "./inspector-service.js";
 import "./inspector-profile.css";
+import { LogoMark, Wordmark } from "../accounts/Brand.jsx";
+import Collapsible from "../../components/Collapsible.jsx";
+import ShowMore from "../../components/ShowMore.jsx";
 import TopMenus from "../top-menus/TopMenus.jsx";
 import { service as bookingService } from "../bookings/services/api.js";
 import { bookingError } from "../bookings/services/booking-service.js";
@@ -158,7 +166,17 @@ function Select({
   );
 }
 // Checkbox group: build a new array with the clicked choice added or removed.
-function Choices({ options, value, onChange }) {
+// limit: show only the first few options and a "Show all" button (selected
+// options always stay visible).
+function Choices({ options, value, onChange, limit = 0 }) {
+  if (limit && options.length > limit)
+    return (
+      <ShowMore items={options} limit={limit} keep={(o) => value.includes(o)}>
+        {(shown) => (
+          <Choices options={shown} value={value} onChange={onChange} />
+        )}
+      </ShowMore>
+    );
   return (
     <div className="profile-choices">
       {options.map((option) => (
@@ -491,12 +509,13 @@ export default function InspectorProfile({
       {...extra}
     />
   );
-  const choice = (key, label, options) => (
+  const choice = (key, label, options, extra = {}) => (
     <Select
       label={label}
       options={options}
       value={data[key]}
       onChange={(e) => update(key, e.target.value)}
+      {...extra}
     />
   );
   // Update one price field without discarding the other service prices.
@@ -518,16 +537,15 @@ export default function InspectorProfile({
   return (
     <div className="inspector-setup">
       <header className="profile-header">
-        <button className="brand" onClick={leave}>
-          <span className="brand-icon">
-            <House size={27} />
-          </span>
-          <span>
-            NIDEL<span className="brand-sub">INSPECT</span>
-          </span>
+        <button
+          className="profile-brand n-brand"
+          onClick={leave}
+          aria-label="NIDEL Inspect: back to your workspace"
+        >
+          <LogoMark size={24} />
+          <Wordmark />
         </button>
         <div className="profile-header-right">
-          <span>Inspector workspace</span>
           <TopMenus
             user={user}
             name={data.name || user.name}
@@ -557,12 +575,10 @@ export default function InspectorProfile({
         </button>
         <div className="profile-intro">
           <div>
-            <span className="eyebrow">YOUR EXPERIENCE. A CLEARER PICTURE.</span>
-            <h1>
-              Make your expertise <span className="serif">feel at home.</span>
-            </h1>
+            <h1>Your profile</h1>
             <p>
-              Build your professional profile, one thoughtful step at a time.
+              What clients see on your booking page. Six short steps; save and
+              come back any time.
             </p>
           </div>
           <button
@@ -600,7 +616,7 @@ export default function InspectorProfile({
         <div className="profile-layout">
           <div className="profile-main">
             <div className="profile-step-heading">
-              <span>{String(step + 1).padStart(2, "0")} / 06</span>
+              <span>Step {step + 1} of 6</span>
               <h2 ref={heading} tabIndex={-1}>
                 {STEPS[step]}
               </h2>
@@ -733,16 +749,33 @@ export default function InspectorProfile({
                     title="What do you inspect?"
                     description="Select the services you actually offer. Specialist work should match your training and scope."
                   >
-                    {Object.entries(SERVICE_GROUPS).map(([group, items]) => (
-                      <div className="service-group" key={group}>
-                        <h3>{group}</h3>
-                        <Choices
-                          options={items}
-                          value={data.services}
-                          onChange={(v) => changeServices(v)}
-                        />
-                      </div>
-                    ))}
+                    {/* One group per kind of service; each opens and
+                        closes. Groups with a selection start open. */}
+                    {Object.entries(SERVICE_GROUPS).map(([group, items], i) => {
+                      const picked = items.filter((x) =>
+                        data.services.includes(x),
+                      ).length;
+                      return (
+                        <Collapsible
+                          key={group}
+                          title={group}
+                          summary={
+                            picked
+                              ? `${picked} selected`
+                              : `${items.length} options`
+                          }
+                          defaultOpen={
+                            picked > 0 || (i === 0 && !data.services.length)
+                          }
+                        >
+                          <Choices
+                            options={items}
+                            value={data.services}
+                            onChange={(v) => changeServices(v)}
+                          />
+                        </Collapsible>
+                      );
+                    })}
                     <Note>
                       These are service categories, not certifications.
                       Technical, environmental and accessibility assessments can
@@ -784,6 +817,7 @@ export default function InspectorProfile({
                       options={PROPERTY_TYPES}
                       value={data.propertyTypes}
                       onChange={(v) => update("propertyTypes", v)}
+                      limit={6}
                     />
                   </Card>
                 </>
@@ -795,18 +829,64 @@ export default function InspectorProfile({
                     title="Where you’re based"
                     description="Your exact address stays private. Cities and service areas can later be used on your public profile."
                   >
+                    <div
+                      className="profile-country"
+                      role="group"
+                      aria-label="Country"
+                    >
+                      {COUNTRIES.map((c) => (
+                        <button
+                          type="button"
+                          key={c.code}
+                          aria-pressed={(data.country || "CA") === c.code}
+                          onClick={() => {
+                            if ((data.country || "CA") === c.code) return;
+                            update("country", c.code);
+                            update("province", "");
+                            update("postal", "");
+                            update("timezone", zonesFor(c.code)[0]);
+                          }}
+                        >
+                          {c.name}
+                        </button>
+                      ))}
+                    </div>
                     <div className="profile-fields">
-                      {choice("province", "Province / territory *", PROVINCES)}
+                      {choice(
+                        "province",
+                        (data.country === "US"
+                          ? "State"
+                          : "Province or territory") + " *",
+                        regionsFor(data.country || "CA"),
+                        {
+                          onChange: (e) => {
+                            update("province", e.target.value);
+                            if (e.target.value)
+                              update(
+                                "timezone",
+                                zoneForRegion(
+                                  data.country || "CA",
+                                  e.target.value,
+                                ),
+                              );
+                          },
+                        },
+                      )}
                       {input("city", "Base city *", {
                         autoComplete: "address-level2",
-                        placeholder: "Toronto",
+                        placeholder:
+                          data.country === "US" ? "Seattle" : "Toronto",
                       })}
-                      {input("postal", "Postal code *", {
+                      {input("postal", countryOf(data.country).postal + " *", {
                         autoComplete: "postal-code",
-                        placeholder: "M5V 2T6",
-                        maxLength: 7,
+                        placeholder: countryOf(data.country).postalHint,
+                        inputMode: data.country === "US" ? "numeric" : "text",
+                        maxLength: data.country === "US" ? 10 : 7,
                         onBlur: () =>
-                          update("postal", normalizePostal(data.postal)),
+                          update(
+                            "postal",
+                            normalizePostal(data.postal, data.country || "CA"),
+                          ),
                       })}
                       {input(
                         "address",
@@ -816,16 +896,19 @@ export default function InspectorProfile({
                       {choice(
                         "timezone",
                         "Appointment time zone *",
-                        ZONES.map((x) => ({
+                        zonesFor(data.country || "CA").map((x) => ({
                           value: x,
-                          label: x.replace("America/", "").replaceAll("_", " "),
+                          label:
+                            zoneLabel(x) +
+                            " · " +
+                            x.split("/")[1].replaceAll("_", " "),
                         })),
                       )}
                     </div>
                   </Card>
                   <Card
                     title="Your service area"
-                    description="Add the cities or regions you cover, including the province when needed."
+                    description={`Add the cities or regions you cover, including the ${data.country === "US" ? "state" : "province"} when needed.`}
                   >
                     <div className="profile-add-row">
                       <Field label="City / region">
@@ -909,7 +992,7 @@ export default function InspectorProfile({
                 <>
                   <Card
                     title="Clear fees, fewer surprises"
-                    description="All fees are in CAD, before applicable tax. Only price services you selected. Custom quotes are fine."
+                    description={`All fees are in ${currencyFor(data.country)}, before tax. Only price services you selected. Custom quotes are fine.`}
                   >
                     {!data.services.length ? (
                       <Note>
@@ -944,7 +1027,9 @@ export default function InspectorProfile({
                                 }
                               />
                               {p.mode !== "quote" && (
-                                <Field label="Base fee (CAD) *">
+                                <Field
+                                  label={`Base fee (${currencyFor(data.country)}) *`}
+                                >
                                   <input
                                     type="number"
                                     min="0.01"
@@ -978,7 +1063,11 @@ export default function InspectorProfile({
                                   />
                                   <Field
                                     label={
-                                      "Extra area rate (CAD / " + p.unit + ") *"
+                                      "Extra area rate (" +
+                                      currencyFor(data.country) +
+                                      " / " +
+                                      p.unit +
+                                      ") *"
                                     }
                                   >
                                     <input
@@ -1155,7 +1244,7 @@ export default function InspectorProfile({
                 <>
                   <Card
                     title="Licences & professional credentials"
-                    description="Requirements vary by province and by service. Details here are self-reported and remain unverified."
+                    description={`Requirements vary by ${data.country === "US" ? "state" : "province"} and by service. Details here are self-reported and remain unverified.`}
                   >
                     <div className="profile-fields">
                       {choice("licenceStatus", "Provincial licence status *", [
@@ -1254,13 +1343,17 @@ export default function InspectorProfile({
                           {input("insurer", "Insurance provider *", {
                             maxLength: 150,
                           })}
-                          {input("eoCoverage", "E&O coverage limit (CAD) *", {
-                            type: "number",
-                            min: 1,
-                          })}
+                          {input(
+                            "eoCoverage",
+                            `E&O coverage limit (${currencyFor(data.country)}) *`,
+                            {
+                              type: "number",
+                              min: 1,
+                            },
+                          )}
                           {input(
                             "liabilityCoverage",
-                            "General liability limit (CAD) *",
+                            `General liability limit (${currencyFor(data.country)}) *`,
                             { type: "number", min: 1 },
                           )}
                           {input("insuranceExpiry", "Policy expiry *", {
@@ -1365,7 +1458,9 @@ export default function InspectorProfile({
                         <h3>{data.name || "Your name"}</h3>
                         <p>
                           {data.company || "Independent inspector"} ·{" "}
-                          {data.city || "City"}, {data.province || "Province"}
+                          {data.city || "City"},{" "}
+                          {data.province ||
+                            (data.country === "US" ? "State" : "Province")}
                         </p>
                         <span className="unverified-label">
                           Credentials not verified
@@ -1417,7 +1512,7 @@ export default function InspectorProfile({
                             <strong>
                               {!p || p.mode === "quote"
                                 ? "Custom quote"
-                                : `CAD ${p.base || "—"}${p.mode === "area" ? ` + ${p.extra || "—"} / extra ${p.unit}` : ""}`}
+                                : `${currencyFor(data.country)} ${p.base || "—"}${p.mode === "area" ? ` + ${p.extra || "—"} / extra ${p.unit}` : ""}`}
                             </strong>
                           </div>
                         );
@@ -1568,7 +1663,7 @@ export default function InspectorProfile({
           </aside>
         </div>
         <footer className="profile-footer">
-          <span>© {new Date().getFullYear()} Nidel Inspect</span>
+          <span>© {new Date().getFullYear()} NIDEL Inspect</span>
           <span>A considered profile. A confident first impression.</span>
         </footer>
       </main>

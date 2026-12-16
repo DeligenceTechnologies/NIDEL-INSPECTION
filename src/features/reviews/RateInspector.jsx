@@ -1,4 +1,11 @@
 /*
+CLIENT-OFF: this file belongs to client accounts, which are switched off while
+NIDEL is inspector-only. Nothing opens it now (see src/app/AppRouter.jsx);
+it is kept unchanged so client accounts can come back later.
+Inspectors use features/bookings/components/InspectorRequest.jsx and
+features/inspector-workspace/InspectorWorkspace.jsx instead.
+*/
+/*
 RATE YOUR INSPECTOR: the card a client sees on their inspection page after
 confirming "Everything is OK". 1-5 stars and an optional comment; once posted
 it shows the review (and the inspector's reply), which the client can change
@@ -129,7 +136,7 @@ export default function RateInspector({ request: r, api, onReview }) {
         </small>
         {review.hidden && (
           <p className="rv-note">
-            NiDel has hidden this review from the public profile.
+            NIDEL has hidden this review from the public profile.
           </p>
         )}
         {review.reply && (

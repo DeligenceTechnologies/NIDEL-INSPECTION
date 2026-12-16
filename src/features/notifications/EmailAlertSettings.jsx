@@ -1,5 +1,5 @@
 /*
-EMAIL ALERTS SETTINGS: which emails NiDel sends this person. Each switch saves
+EMAIL ALERTS SETTINGS: which emails NIDEL sends this person. Each switch saves
 straight away. Used in the client workspace (Email alerts) and in the
 inspector's Settings. Styles: notifications.css.
 */
@@ -49,7 +49,7 @@ export default function EmailAlertSettings({
   return (
     <div className="na-settings">
       <p className="na-intro">
-        Choose which emails NiDel sends you
+        Choose which emails NIDEL sends you
         {email ? (
           <>
             {" "}

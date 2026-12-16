@@ -107,12 +107,13 @@ test("missing profiles and unsupported roles fail closed", async () => {
     /role is not valid/,
   );
 });
-test("signup rejects invalid role and short passwords", async () => {
+test("signup is for inspectors only and rejects short passwords", async () => {
   const f = fake();
-  await assert.rejects(f.service("signup", { role: "admin" }), /Choose/);
+  await assert.rejects(f.service("signup", { role: "admin" }), /inspectors/);
+  // CLIENT-OFF: clients book without an account now.
+  await assert.rejects(f.service("signup", { role: "client" }), /inspectors/);
   await assert.rejects(
     f.service("signup", {
-      role: "client",
       name: "Test User",
       password: "short",
     }),

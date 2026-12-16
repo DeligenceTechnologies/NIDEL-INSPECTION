@@ -73,7 +73,7 @@ export function alertError(e) {
   if (/function .* does not exist|could not find the function/i.test(m))
     return "Email alerts are not set up yet. Run supabase/06-email-alerts.sql in Supabase.";
   if (/failed to fetch|network/i.test(m))
-    return "We couldn't reach NiDel. Check your connection and try again.";
+    return "We couldn't reach NIDEL. Check your connection and try again.";
   return m || "Something went wrong. Please try again.";
 }
 

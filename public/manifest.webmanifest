@@ -1,13 +1,15 @@
 {
   "id": "/",
-  "name": "NIDEL ISPECT",
-  "short_name": "NIDEL ISPECT",
-  "description": "Property inspections, evidence, and reports together.",
-  "start_url": "/login",
+  "name": "NIDEL Inspect",
+  "short_name": "NIDEL",
+  "description": "Booking page and field app for home inspectors in Canada and the USA.",
+  "start_url": "/inspector/start",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#fcfdf9",
-  "theme_color": "#123f33",
+  "orientation": "any",
+  "background_color": "#f8f9fb",
+  "theme_color": "#ffffff",
+  "categories": ["business", "productivity"],
   "icons": [
     {
       "src": "/icons/icon-192.png",
@@ -26,6 +28,18 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Requests",
+      "url": "/inspector/requests",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Calendar",
+      "url": "/inspector/calendar",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
     }
   ]
 }

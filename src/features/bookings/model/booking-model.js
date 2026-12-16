@@ -1,10 +1,11 @@
 import {
   EXPERIENCE,
   PROPERTY_TYPES,
-  PROVINCES,
+  regionsFor,
   SERVICE_GROUPS,
   validPostal,
   ZONES,
+  zoneForRegion,
 } from "../../inspector-profile/inspector-model.js";
 export const STATUS = {
   requested: "Awaiting inspector",
@@ -23,13 +24,23 @@ export const selectedServices = (r) =>
       : [];
 export const serviceSummary = (r) => selectedServices(r).join(" + ");
 export const SERVICES = Object.values(SERVICE_GROUPS).flat();
-export const money = (value) =>
-  value === null || value === undefined
+// "$450.00" for CAD (the original format); other currencies add their code:
+// money(450, "USD") -> "$450.00 USD". withCode adds "CAD" too.
+export const money = (
+  value,
+  currency = "CAD",
+  withCode = currency !== "CAD",
+) =>
+  value === null || value === undefined || value === ""
     ? "Quote required"
-    : new Intl.NumberFormat("en-CA", {
+    : new Intl.NumberFormat(currency === "USD" ? "en-US" : "en-CA", {
         style: "currency",
-        currency: "CAD",
-      }).format(value);
+        currency,
+      }).format(value) + (withCode ? " " + currency : "");
+// A request sent from the booking page by someone without an account
+// (supabase/08-inspector-only.sql). The inspector confirms it directly and
+// the client hears back by email.
+export const isGuest = (r) => !!r && !r.client_id;
 export function timeParts(instant, zone) {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: zone,
@@ -53,7 +64,7 @@ export function zonedInstant(date, time, zone) {
     !/^\d{2}:\d{2}$/.test(time) ||
     !ZONES.includes(zone)
   )
-    throw Error("Choose a date, time and Canadian time zone.");
+    throw Error("Choose a date, time and time zone.");
   const target = Date.parse(`${date}T${time}:00Z`);
   if (!Number.isFinite(target)) throw Error("Invalid date or time.");
   let value = target;
@@ -127,10 +138,14 @@ export function validateRequest(d, now = Date.now()) {
     errors.push("Enter the property street address.");
   if (
     d.city.trim().length < 2 ||
-    !PROVINCES.includes(d.province) ||
-    !validPostal(d.postal)
+    !regionsFor(d.country || "CA").includes(d.province) ||
+    !validPostal(d.postal, d.country || "CA")
   )
-    errors.push("Enter the city, province and Canadian postal code.");
+    errors.push(
+      d.country === "US"
+        ? "Enter the city, state and ZIP code."
+        : "Enter the city, province and Canadian postal code.",
+    );
   if (
     !PROPERTY_TYPES.includes(d.propertyType) ||
     !selectedServices(d).length ||
@@ -273,8 +288,23 @@ export function rankInspectors(list, request, sort = "fit") {
     );
 }
 export function allowedActions(r, userId) {
-  if (![r.client_id, r.inspector_id].includes(userId)) return [];
+  if (![r.client_id, r.inspector_id].includes(userId) || !userId) return [];
   const inspector = r.inspector_id === userId;
+  // No client account: the inspector confirms (or changes) the time and fee
+  // directly; there is nobody to approve a proposal.
+  if (isGuest(r)) {
+    if (!inspector) return [];
+    if (r.status === "requested") return ["confirm", "decline"];
+    if (r.status === "confirmed") return ["start", "confirm", "cancel"];
+    if (r.status === "proposed") return ["withdraw_proposal", "cancel"];
+    if (r.status === "in_progress") return ["deliver"];
+    if (
+      r.status === "completed" &&
+      (r.report_path || r.professional_report_path)
+    )
+      return ["replace_report", "delete_report"];
+    return [];
+  }
   const actions = [];
   if (r.status === "requested" && inspector) actions.push("propose", "decline");
   if (r.status === "confirmed")
@@ -313,6 +343,11 @@ export function reviewStage(r) {
 // yet, 1-5 = the stars the client gave (supabase/07-inspector-reviews.sql).
 export function badgeFor(r, userId) {
   const inspector = r.inspector_id === userId;
+  if (inspector && r.status === "requested")
+    return { key: "requested", label: "New request" };
+  // Clients without an account have no review step in NIDEL.
+  if (isGuest(r) && r.status === "completed")
+    return { key: "completed", label: "Report sent" };
   const stage = reviewStage(r);
   if (stage === "all_done" && !inspector && r.my_review_rating === null)
     return { key: "review_pending", label: "Review pending" };
@@ -348,18 +383,28 @@ export const INBOX_FILTERS = {
     ["reports", "Reports"],
     ["review_pending", "Review pending"],
   ],
+  // CLIENT-OFF: the client-review filters ("Questions to answer", "Waiting for
+  // client", "All done") only apply to clients with accounts. They still work
+  // in inFilter for old inspections:
+  // ["questions", "Questions to answer"], ["waiting", "Waiting for client"],
+  // ["all_done", "All done"],
   inspector: [
-    ["all", "All"],
     ["active", "Active"],
-    ["questions", "Questions to answer"],
-    ["waiting", "Waiting for client"],
-    ["all_done", "All done"],
+    ["new", "New"],
+    ["upcoming", "Upcoming"],
+    ["done", "Reports sent"],
+    ["all", "All"],
   ],
 };
 export function inFilter(r, filter) {
   const stage = reviewStage(r);
   if (filter === "active")
     return !["cancelled", "declined", "completed"].includes(r.status);
+  if (filter === "new") return r.status === "requested";
+  if (filter === "upcoming")
+    return ["confirmed", "in_progress", "proposed"].includes(r.status);
+  if (filter === "done") return r.status === "completed";
+  if (filter === "closed") return ["cancelled", "declined"].includes(r.status);
   if (filter === "reports") return r.status === "completed";
   if (filter === "questions") return stage === "question";
   if (filter === "waiting")
@@ -460,4 +505,136 @@ export function progressSteps(r) {
   }
   const current = steps.findIndex((s) => !s.done);
   return { steps, current };
+}
+
+// The four progress steps of an inspection (see ProgressSteps.jsx).
+// events (optional) give the dates of "Confirmed".
+// Returns { steps: [{ key, label, done, at }], closed: "" | "declined" | "cancelled" }.
+export function progressFor(r, events = []) {
+  const first = (actions) =>
+    events.find((e) => actions.includes(e.action))?.created_at || null;
+  const confirmed =
+    ["confirmed", "in_progress", "completed"].includes(r.status) ||
+    r.prior_status === "confirmed" ||
+    !!r.confirmedAt;
+  const inspected =
+    ["in_progress", "completed"].includes(r.status) || !!r.started_at;
+  const steps = [
+    {
+      key: "requested",
+      label: "Requested",
+      done: true,
+      at: r.created_at || r.requestedAt || null,
+    },
+    {
+      key: "confirmed",
+      label: "Confirmed",
+      done: confirmed,
+      at: r.confirmedAt || first(["confirm", "approve"]),
+    },
+    {
+      key: "inspected",
+      label: "Inspected",
+      done: inspected,
+      at: r.started_at || r.startedAt || first(["start"]),
+    },
+    {
+      key: "report",
+      label: "Report sent",
+      done: r.status === "completed",
+      at:
+        r.report_delivered_at ||
+        r.reportAt ||
+        first(["report_delivered", "professional_report_delivered"]),
+    },
+  ];
+  return {
+    steps,
+    closed: ["declined", "cancelled"].includes(r.status) ? r.status : "",
+  };
+}
+
+// A new request from the booking page, for this inspector's public profile.
+export function newGuestRequest(profile = {}) {
+  const country = profile.country || "CA";
+  return {
+    country,
+    address: "",
+    city: "",
+    province: profile.province || "",
+    postal: "",
+    propertyType:
+      (profile.propertyTypes || []).find((t) => t === "Detached home") ||
+      (profile.propertyTypes || [])[0] ||
+      "",
+    services: [],
+    area: "",
+    unit: "sq ft",
+    date: "",
+    time: "09:00",
+    duration: "3",
+    timezone:
+      profile.timezone || zoneForRegion(country, profile.province || ""),
+    deadline: "",
+    clientRole: "",
+    contactName: "",
+    email: "",
+    phone: "",
+    language: "",
+    notes: "",
+  };
+}
+export const CLIENT_ROLES = [
+  "Home buyer",
+  "Home owner",
+  "Seller",
+  "Real estate agent",
+  "Other",
+];
+export const BOOKING_STEPS = ["What & where", "When", "Your details", "Review"];
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+// Errors for one step of the booking page, by field: { address: "Enter …" }.
+// An empty object means the step is complete.
+export function guestRequestErrors(d, step, now = Date.now()) {
+  const e = {};
+  if (step === 0) {
+    if (!(d.services || []).length)
+      e.services = "Choose at least one inspection.";
+    if (!d.propertyType) e.propertyType = "Choose the type of property.";
+    if (d.address.trim().length < 5) e.address = "Enter the street address.";
+    if (d.city.trim().length < 2) e.city = "Enter the city.";
+    if (!regionsFor(d.country).includes(d.province))
+      e.province =
+        d.country === "US" ? "Choose the state." : "Choose the province.";
+    if (!validPostal(d.postal, d.country))
+      e.postal =
+        d.country === "US"
+          ? "Enter a 5-digit ZIP code."
+          : "Enter a postal code like M5V 2T6.";
+    if (d.area && !(Number(d.area) > 0))
+      e.area = "Enter the size as a number, or leave it empty.";
+  }
+  if (step === 1) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) e.date = "Choose a date.";
+    else if (!/^\d{2}:\d{2}$/.test(d.time)) e.time = "Choose a start time.";
+    else
+      try {
+        const { starts, ends } = requestTimes(d);
+        if (Date.parse(starts) <= now) e.time = "Choose a time in the future.";
+        else if (Date.parse(starts) > now + 366 * 86400000)
+          e.date = "Choose a date within the next year.";
+        else if (d.deadline && timeParts(ends, d.timezone).date > d.deadline)
+          e.date = "Choose a date on or before your deadline.";
+      } catch (error) {
+        e.time = error.message;
+      }
+  }
+  if (step === 2) {
+    if (d.contactName.trim().length < 2) e.contactName = "Enter your name.";
+    if (!EMAIL.test(d.email.trim())) e.email = "Enter a valid email address.";
+    const digits = d.phone.replace(/\D/g, "").length;
+    if (digits < 10 || digits > 15)
+      e.phone = "Enter a phone number with the area code.";
+  }
+  return e;
 }

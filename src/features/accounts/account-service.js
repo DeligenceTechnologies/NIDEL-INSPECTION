@@ -31,16 +31,16 @@ export function createAccountService(client, origin) {
   }
   // Dispatch a local action name: me, logout, signup or login. These names are not HTTP routes.
   return async (path, form = {}) => {
-    // Restore the session, verify the user with Supabase, then load the account profile.
+    // Restore the saved session, then load the account profile.
     if (path === "me") {
       const { data, error } = await client.auth.getSession();
       if (error) throw error;
       // A successful signup may still require email confirmation before a session is available.
       if (!data.session) return { user: null };
-      const { data: verified, error: verifyError } =
-        await client.auth.getUser();
-      if (verifyError) throw verifyError;
-      return { user: await profile(verified.user) };
+      // The saved session is enough here: the profiles query below goes to the
+      // database with the same token, and the database rejects a bad one.
+      // (Calling getUser() too added a second trip to Supabase on every start.)
+      return { user: await profile(data.session.user) };
     }
     // Sign out through Supabase; navigation is handled by the UI.
     if (path === "logout") {
@@ -53,8 +53,14 @@ export function createAccountService(client, origin) {
     // Validate basic input and create a Supabase Auth account. Metadata carries initial profile details.
     // Configured database logic must create the profiles row; this code does not insert that row directly.
     if (path === "signup") {
-      if (!["client", "inspector"].includes(form.role))
-        throw new Error("Choose Client or Inspector.");
+      // CLIENT-OFF: clients no longer create accounts (they book from an
+      // inspector's link and hear back by email). Every new account is an
+      // inspector. To bring client signups back, restore this check:
+      // if (!["client", "inspector"].includes(form.role))
+      //   throw new Error("Choose Client or Inspector.");
+      if ((form.role || "inspector") !== "inspector")
+        throw new Error("NIDEL accounts are for inspectors.");
+      form = { ...form, role: "inspector" };
       if (!form.name?.trim() || form.name.trim().length < 2)
         throw new Error("Enter your full name.");
       if (!form.password || form.password.length < 10)

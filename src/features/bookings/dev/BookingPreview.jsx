@@ -1,3 +1,10 @@
+/*
+CLIENT-OFF: this file belongs to client accounts, which are switched off while
+NIDEL is inspector-only. Nothing opens it now (see src/app/AppRouter.jsx);
+it is kept unchanged so client accounts can come back later.
+Inspectors use features/bookings/components/InspectorRequest.jsx and
+features/inspector-workspace/InspectorWorkspace.jsx instead.
+*/
 // Development-only fixtures. Never used by authenticated workspace routes.
 import React, { useMemo, useState } from "react";
 import ClientWorkspace from "../pages/ClientWorkspace.jsx";

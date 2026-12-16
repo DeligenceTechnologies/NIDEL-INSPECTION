@@ -1,16 +1,15 @@
 /*
-THEME CHOICES: the list of colour themes shown under "Change theme" in the
-profile menu (features/top-menus/ProfileMenu.jsx). A theme applies straight
-away and is saved in this browser only (theme-store.js). Only colours change.
+THEME CHOICES: the two themes shown under "Change theme" in the profile menu
+(features/top-menus/ProfileMenu.jsx): Blueprint blue (default) and Brick red.
+A theme applies straight away and is saved in this browser only
+(theme-store.js). Colours, fonts and corners change; pages stay the same.
 Arrow keys move between themes, like radio buttons.
 */
 import "./themes.css";
 import React, { useEffect, useRef } from "react";
 import { Check } from "lucide-react";
-import { DEFAULT_THEME, THEMES, swatchFor } from "./themes.js";
+import { DEFAULT_THEME, THEMES } from "./themes.js";
 import { setTheme, useTheme } from "./theme-store.js";
-
-const SWATCHES = Object.fromEntries(THEMES.map((t) => [t.id, swatchFor(t.id)]));
 
 export default function ThemeMenu({ labelledBy, autoFocus = false }) {
   const theme = useTheme();
@@ -59,7 +58,7 @@ export default function ThemeMenu({ labelledBy, autoFocus = false }) {
             onClick={() => setTheme(t.id)}
           >
             <span className="theme-picker-swatch" aria-hidden="true">
-              {SWATCHES[t.id].map((colour, i) => (
+              {t.swatch.map((colour, i) => (
                 <i key={i} style={{ background: colour }} />
               ))}
             </span>
@@ -77,8 +76,8 @@ export default function ThemeMenu({ labelledBy, autoFocus = false }) {
         ))}
       </div>
       <div className="theme-picker-note">
-        Saved in this browser only. PDF reports always keep the standard NiDel
-        colours.
+        Saved in this browser only. Your booking page and PDF reports always use
+        the standard Blueprint look.
       </div>
     </div>
   );

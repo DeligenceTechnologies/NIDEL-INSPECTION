@@ -1,0 +1,335 @@
+/* HOMEPAGE (HomePage.jsx). Class prefix: hm-. Shared parts (buttons,
+   badges, progress steps) come from styles/nidel.css. */
+
+.hm {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+.hm-wrap {
+  width: min(1160px, 100%);
+  margin: 0 auto;
+  padding-inline: 20px;
+}
+.hm-eyebrow {
+  margin: 0;
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Top bar */
+.hm-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding-top: var(--safe-top);
+  background: rgb(255 255 255 / 0.85);
+  backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.hm-bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+}
+.hm-bar nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 1. Hero */
+.hm-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.hm-hero-inner {
+  position: relative;
+  display: grid;
+  gap: 40px;
+  padding-block: 48px 56px;
+}
+.hm-hero-copy {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+.hm-hero h1 {
+  font-size: clamp(36px, 8.5vw, 60px);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  max-width: 13ch;
+}
+.hm-hero h1 em {
+  font-style: normal;
+  color: var(--brand-mid);
+  background: linear-gradient(transparent 72%, var(--accent-soft) 72%);
+}
+.hm-lead {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--text-2);
+  font-size: 18px;
+  line-height: 1.55;
+}
+.hm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+.hm-cta {
+  min-height: 48px;
+  padding-inline: 20px;
+  font-size: 16px;
+}
+.hm-ticks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-3);
+  font-size: 14px;
+}
+.hm-ticks li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.hm-ticks svg {
+  color: var(--accent);
+}
+
+/* The example inspection beside the hero copy. */
+.hm-example {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+}
+.hm-example-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.hm-example-address {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.hm-example-meta {
+  color: var(--text-3);
+  font-size: 14px;
+}
+.hm-example .n-progress {
+  margin: 10px 0 4px;
+}
+.hm-example figcaption {
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Sections */
+.hm-section {
+  padding-block: 64px;
+}
+.hm-section-head {
+  display: grid;
+  gap: 8px;
+  max-width: 640px;
+  margin-bottom: 36px;
+}
+.hm-section h2 {
+  font-size: clamp(28px, 5vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.hm-section-head p:not(.hm-eyebrow) {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 17px;
+}
+
+/* 2. Booking steps: numbered, joined by a line on wide screens. */
+.hm-steps {
+  display: grid;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hm-steps li {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.hm-steps b {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--brand-tint);
+  color: var(--brand);
+  font-size: 15px;
+  font-weight: 650;
+  box-shadow: inset 0 0 0 1px var(--brand-soft);
+}
+.hm-steps strong {
+  font-size: 17px;
+  font-weight: 600;
+}
+.hm-steps span {
+  color: var(--text-3);
+  font-size: 15px;
+}
+
+/* 3. Field app: dark band */
+.hm-field {
+  background: var(--band);
+  color: #fff;
+}
+.hm-field .hm-eyebrow {
+  color: var(--band-accent);
+}
+.hm-field .hm-section-head p:not(.hm-eyebrow) {
+  color: var(--band-muted);
+}
+.hm-features {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.08);
+}
+.hm-features li {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 24px;
+  background: var(--band);
+}
+.hm-feature-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 8px;
+  border-radius: var(--radius);
+  background: var(--band-accent-soft);
+  color: var(--band-accent);
+}
+.hm-features strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+.hm-features li > span:last-child {
+  color: var(--band-muted);
+  font-size: 15px;
+}
+
+/* 4. Closing call */
+.hm-close {
+  display: grid;
+  gap: 24px;
+  padding: 32px;
+  border: 1px solid var(--brand-soft);
+  border-radius: var(--radius-lg);
+  background: var(--brand-tint);
+}
+.hm-close h2 {
+  font-size: clamp(26px, 4.5vw, 34px);
+}
+.hm-close ul {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-2);
+}
+.hm-close li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hm-close li svg {
+  color: var(--brand);
+}
+.hm-close .hm-cta {
+  justify-self: start;
+}
+
+/* Footer */
+.hm-foot {
+  margin-top: auto;
+  padding: 28px 0 calc(28px + var(--safe-bottom));
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: 14px;
+}
+.hm-foot-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+@media (min-width: 720px) {
+  .hm-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hm-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .hm-wrap {
+    padding-inline: 32px;
+  }
+  .hm-hero-inner {
+    grid-template-columns: minmax(0, 1.1fr) minmax(380px, 0.9fr);
+    align-items: center;
+    gap: 64px;
+    padding-block: 88px 96px;
+  }
+  .hm-section {
+    padding-block: 96px;
+  }
+  .hm-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px;
+  }
+  .hm-features {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hm-close {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 48px;
+  }
+}

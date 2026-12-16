@@ -1,4 +1,11 @@
 /*
+CLIENT-OFF: this file belongs to client accounts, which are switched off while
+NIDEL is inspector-only. Nothing opens it now (see src/app/AppRouter.jsx);
+it is kept unchanged so client accounts can come back later.
+Inspectors use features/bookings/components/InspectorRequest.jsx and
+features/inspector-workspace/InspectorWorkspace.jsx instead.
+*/
+/*
 FIND AN INSPECTOR: the client's request form (property, services, time),
 matching inspectors, estimates, supporting files and sending the request.
 */

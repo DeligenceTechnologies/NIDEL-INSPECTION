@@ -1,47 +1,128 @@
+/* Offline pill and install suggestion (PwaControls.jsx). Both sit above the
+   bottom tab bar and never cover the camera's buttons. */
 .pwa-connection {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 2147483647;
-  display: flex;
-  justify-content: center;
+  left: 12px;
+  bottom: calc(var(--tabbar) + var(--safe-bottom) + 12px);
+  z-index: 60;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
-  background: #71351c;
-  color: #fff;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--brand-soft);
   font-size: 14px;
   font-weight: 600;
-  box-shadow: 0 2px 12px #0002;
+  pointer-events: none;
+  box-shadow: var(--shadow);
 }
-
+@media (min-width: 1024px) {
+  .pwa-connection {
+    bottom: 16px;
+  }
+}
 .pwa-install {
   position: fixed;
-  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   left: 50%;
+  bottom: calc(var(--safe-bottom, 0px) + 12px);
   transform: translateX(-50%);
-  z-index: 100;
+  z-index: 60;
   display: flex;
+  align-items: center;
   width: max-content;
   max-width: calc(100% - 24px);
-  border: 1px solid #d5ef9c;
-  border-radius: 14px;
-  background: #123f33;
-  color: #fff;
-  box-shadow: 0 4px 24px #0003;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-lift);
 }
-
 .pwa-install button {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-height: 48px;
-  padding: 12px;
+  min-width: 48px;
+  padding: 0 14px;
   border: 0;
-  border-radius: 14px;
   background: transparent;
   color: inherit;
-  font-size: 14px;
+  font: inherit;
+  font-weight: 600;
+}
+.pwa-install.is-hint p {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 10px 4px 10px 14px;
+  font-size: 15px;
+}
+@media (min-width: 1024px) {
+  .pwa-install {
+    bottom: 16px;
+  }
+}
+/* Room under the login/signup page so the install note never hides its last line. */
+@media (max-width: 1023px) {
+  .ac {
+    padding-bottom: calc(96px + var(--safe-bottom, 0px));
+  }
+}
+
+/* Bouncy install bar: springs up from below when it appears, then gives a
+   small hop every few seconds so it gets noticed. Off for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .pwa-install {
+    animation:
+      pwa-pop-in 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 400ms both,
+      pwa-hop 1100ms ease-in-out 3s 3;
+  }
+  .pwa-install button svg {
+    transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .pwa-install button:hover svg {
+    transform: translateY(2px) scale(1.15);
+  }
+  .pwa-install button:active {
+    transform: scale(0.94);
+  }
+}
+@keyframes pwa-pop-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 140%) scale(0.85);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(-50%, -14%) scale(1.04);
+  }
+  80% {
+    transform: translate(-50%, 5%) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+@keyframes pwa-hop {
+  0%,
+  100% {
+    transform: translate(-50%, 0);
+  }
+  20% {
+    transform: translate(-50%, -14px);
+  }
+  38% {
+    transform: translate(-50%, 0);
+  }
+  52% {
+    transform: translate(-50%, -6px);
+  }
+  66% {
+    transform: translate(-50%, 0);
+  }
 }

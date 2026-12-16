@@ -19,20 +19,26 @@ export function profileError(error) {
     return "Profile storage is not configured correctly. Please contact support. Your changes have not been saved.";
   return error?.message || "Could not reach Supabase. Please try again.";
 }
+let recent = null;
 export const inspectorService = {
   // Load this user's saved profile. maybeSingle permits no saved profile yet.
   async load(id) {
+    // The start screen loads the profile and opens Home, which needs it again:
+    // reuse a copy loaded in the last few seconds instead of asking twice.
+    if (recent?.id === id && Date.now() - recent.at < 5000) return recent.data;
     const { data, error } = await supabase
       .from("inspector_profiles")
       .select("*")
       .eq("user_id", id)
       .maybeSingle();
     if (error) throw error;
+    recent = { id, data, at: Date.now() };
     return data;
   },
   // RPC calls a database function. expected_version lets it detect competing edits; finish requests completion.
   // Check that the returned row belongs to the expected user.
   async save(id, data, version, finish) {
+    recent = null;
     const { data: result, error } = await supabase.rpc(
       "save_inspector_profile",
       { payload: data, expected_version: version, finish },

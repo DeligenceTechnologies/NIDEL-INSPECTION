@@ -1,4 +1,11 @@
 /*
+CLIENT-OFF: this file belongs to client accounts, which are switched off while
+NIDEL is inspector-only. Nothing opens it now (see src/app/AppRouter.jsx);
+it is kept unchanged so client accounts can come back later.
+Inspectors use features/bookings/components/InspectorRequest.jsx and
+features/inspector-workspace/InspectorWorkspace.jsx instead.
+*/
+/*
 REQUEST DETAILS: everything about one inspection request for the client or
 the inspector: times, fee, proposals, actions (accept, reschedule, cancel,
 start, report), files, questions and activity history.
