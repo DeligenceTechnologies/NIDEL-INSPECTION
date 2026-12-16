@@ -154,6 +154,18 @@ function samplePage(status) {
     closedNote: null,
   };
   if (status === "requested") return base;
+  if (status === "proposed")
+    return {
+      ...base,
+      proposal: {
+        startsAt: at(94),
+        endsAt: at(97),
+        price: 625,
+        message: "I'm booked that morning. Thursday afternoon works well.",
+        sentAt: at(-2),
+        inspectorEmail: "alex@example.com",
+      },
+    };
   if (status === "declined")
     return {
       ...base,

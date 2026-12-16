@@ -14,7 +14,7 @@ npm run test:bookings-db   # database tests (in-memory Postgres)
 Design previews with sample data (dev only): `/dev/inspector-dashboard`,
 `/dev/inspector-requests`, `/dev/inspector-calendar`, `/dev/inspector-booking-page`,
 `/dev/inspector-settings`, `/dev/inspector-request?id=…`, `/dev/public-profile`,
-`/dev/book`, `/dev/guest-request?status=completed`, `/dev/report-builder`.
+`/dev/book`, `/dev/guest-request?status=completed` (or `?status=proposed`), `/dev/report-builder`.
 
 ## How a page loads
 

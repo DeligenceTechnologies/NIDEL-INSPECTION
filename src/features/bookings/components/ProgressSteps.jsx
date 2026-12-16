@@ -8,6 +8,8 @@ Props
   events   optional history rows, used to find each step's date
   compact  the one-line version used in lists
   landing  the key of a step that just finished (it animates in)
+  waitingText  shown under the next step while a suggested new time waits for
+           the client's answer
 */
 import React from "react";
 import { Check, X } from "lucide-react";
@@ -20,8 +22,9 @@ export default function ProgressSteps({
   compact = false,
   landing = "",
   label = "Inspection progress",
+  waitingText = "Waiting for client",
 }) {
-  const { steps, closed } = progressFor(request, events);
+  const { steps, closed, waiting } = progressFor(request, events);
   const zone = request.timezone || "America/Toronto";
   const done = steps.filter((s) => s.done).length;
   const summary = `${label}: ${done} of ${steps.length} steps done${
@@ -69,7 +72,13 @@ export default function ProgressSteps({
             </span>
             <span className="n-progress-label">{s.label}</span>
             <span className="n-progress-date">
-              {s.done && s.at ? shortDate(s.at, zone) : current ? "Next" : ""}
+              {s.done && s.at
+                ? shortDate(s.at, zone)
+                : current
+                  ? waiting
+                    ? waitingText
+                    : "Next"
+                  : ""}
             </span>
           </li>
         );

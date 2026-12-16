@@ -134,6 +134,30 @@ export function createBookingService(client) {
           note_text: note,
         }),
       ),
+    // The inspector suggests a new time and fee to a client without an
+    // account. The client gets an email and answers the inspector directly.
+    proposeGuest: (r, proposal, note = "") =>
+      result(
+        client.rpc("propose_guest_time", {
+          request: r.id,
+          expected_version: r.version,
+          beginning: proposal.starts,
+          ending: proposal.ends,
+          quote: proposal.price,
+          note_text: note,
+        }),
+      ),
+    // The inspector records the client's answer to the suggested time:
+    // accepted books it (the client gets the confirmation email).
+    answerGuest: (r, accepted, note = "") =>
+      result(
+        client.rpc("answer_guest_proposal", {
+          request: r.id,
+          expected_version: r.version,
+          accepted,
+          note_text: note,
+        }),
+      ),
     // Star ratings and comments (supabase/07-inspector-reviews.sql).
     ...createReviewService(client),
     directory: (id = null, province = null) =>

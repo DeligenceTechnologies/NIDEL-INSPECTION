@@ -302,6 +302,47 @@ export function previewBookingService(seed = sampleRequests()) {
         r.status === "confirmed" ? "reschedule" : "confirm",
         note,
       ),
+    proposeGuest: (r, p, note = "") =>
+      save(
+        {
+          ...r,
+          status: "proposed",
+          prior_status: r.status,
+          proposed_by: r.inspector_id,
+          proposal: {
+            starts_at: p.starts,
+            ends_at: p.ends,
+            price: p.price,
+            message: note,
+            sent_at: new Date().toISOString(),
+          },
+        },
+        "propose",
+        note,
+      ),
+    answerGuest: (r, accepted, note = "") =>
+      save(
+        accepted
+          ? {
+              ...r,
+              status: "confirmed",
+              starts_at: r.proposal.starts_at,
+              ends_at: r.proposal.ends_at,
+              price: r.proposal.price,
+              proposal: null,
+              proposed_by: null,
+              prior_status: null,
+            }
+          : {
+              ...r,
+              status: r.prior_status || "requested",
+              proposal: null,
+              proposed_by: null,
+              prior_status: null,
+            },
+        accepted ? "guest_accepted" : "guest_declined",
+        note,
+      ),
     act: (r, action, note = "") =>
       save(
         {
@@ -311,7 +352,12 @@ export function previewBookingService(seed = sampleRequests()) {
               ? "declined"
               : action === "cancel"
                 ? "cancelled"
-                : r.status,
+                : action === "withdraw_proposal"
+                  ? r.prior_status || "requested"
+                  : r.status,
+          ...(action === "withdraw_proposal"
+            ? { proposal: null, proposed_by: null, prior_status: null }
+            : {}),
         },
         action,
         note,

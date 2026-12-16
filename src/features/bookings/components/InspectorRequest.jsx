@@ -2,8 +2,12 @@
 ONE REQUEST, FOR THE INSPECTOR (/inspector/inspections/<id>): the progress steps,
 when and where, the client's contact details, what to inspect, files, the
 activity, and the next step:
-- a new request: confirm a time and fee (the client gets an email) or decline;
-- confirmed: start the inspection, change the time or fee, or cancel;
+- a new request: confirm a time and fee (the client gets an email), suggest
+  another time, or decline;
+- a suggested time: the client got an email and answers the inspector by
+  phone or email; the inspector marks the answer (accepted books it);
+- confirmed: start the inspection, change the time or fee, suggest a new
+  time, or cancel;
 - in progress: add the report;
 - report sent: open, replace or delete it, and send the client a new 7-day
   download link.
@@ -89,7 +93,7 @@ export default function InspectorRequest({
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
-    [form, setForm] = useState(""), // confirm | decline | cancel | delete | propose
+    [form, setForm] = useState(""), // confirm | decline | cancel | delete | propose | guest_accepted | guest_declined
     [note, setNote] = useState(""),
     [dialog, setDialog] = useState(null),
     [reportKind, setReportKind] = useState("basic"),
@@ -120,6 +124,10 @@ export default function InspectorRequest({
     r.prior_status === "confirmed";
   const hasReport = !!(r.report_path || r.professional_report_path);
   const links = r.client_report_links || {};
+  const firstName = (d.contactName || r.client_name || "the client").split(
+    " ",
+  )[0];
+  const proposal = r.status === "proposed" ? r.proposal : null;
 
   function openForm(name) {
     setError("");
@@ -175,8 +183,20 @@ export default function InspectorRequest({
           () => api.confirmGuest(r, { ...times, price }),
           `Confirmed. ${r.client_name.split(" ")[0]} gets an email with the time and fee.`,
         );
+      if (guest)
+        return run(
+          () => api.proposeGuest(r, { ...times, price }, note),
+          `Sent. ${firstName} gets an email with the new time and fee. When they reply, mark their answer here.`,
+        );
       return run(() => api.act(r, "propose", note, { ...times, price }));
     }
+    if (form === "guest_accepted" || form === "guest_declined")
+      return run(
+        () => api.answerGuest(r, form === "guest_accepted", note),
+        form === "guest_accepted"
+          ? `Booked. ${firstName} gets a confirmation email.`
+          : "Noted. Confirm the asked time, suggest another one, or decline.",
+      );
     if (form === "delete")
       return run(() =>
         reportKind === "professional"
@@ -243,67 +263,82 @@ export default function InspectorRequest({
             ? "Check the address and the scope, then confirm a time and your total fee. The client gets an email straight away."
             : "Propose a time and total fee. The client accepts it in NIDEL.",
         }
-      : r.status === "proposed"
+      : r.status === "proposed" && guest
         ? {
-            title:
-              r.proposed_by === user.id
-                ? "Waiting for the client"
-                : "The client proposed a change",
-            text: `${whenLabel(r.proposal?.starts_at, r.timezone)} · ${money(r.proposal?.price, currency)}`,
+            title: `Waiting for ${firstName}'s answer`,
+            text: `You suggested ${whenLabel(proposal?.starts_at, r.timezone)} · ${money(proposal?.price, currency)}${
+              proposal?.sent_at
+                ? ` on ${shortDate(proposal.sent_at, r.timezone)}`
+                : ""
+            }. ${firstName} got an email and will call or email you. When they answer, mark it here.`,
           }
-        : r.status === "confirmed"
+        : r.status === "proposed"
           ? {
-              title: "Booked",
-              text: `${whenLabel(r.starts_at, r.timezone)} · ${money(r.price, currency)}. When you arrive, start the inspection.`,
+              title:
+                r.proposed_by === user.id
+                  ? "Waiting for the client"
+                  : "The client proposed a change",
+              text: `${whenLabel(r.proposal?.starts_at, r.timezone)} · ${money(r.proposal?.price, currency)}`,
             }
-          : r.status === "in_progress"
+          : r.status === "confirmed"
             ? {
-                title: "Inspection in progress",
-                text: "Build the report with the camera or on a computer, or upload a PDF you made elsewhere.",
+                title: "Booked",
+                text: `${whenLabel(r.starts_at, r.timezone)} · ${money(r.price, currency)}. When you arrive, start the inspection.`,
               }
-            : r.status === "completed"
+            : r.status === "in_progress"
               ? {
-                  title: "Report sent",
-                  text: guest
-                    ? "The client downloads the report from the link in their email. The link works for 7 days."
-                    : "The client can open the report in NIDEL.",
+                  title: "Inspection in progress",
+                  text: "Build the report with the camera or on a computer, or upload a PDF you made elsewhere.",
                 }
-              : {
-                  title:
-                    r.status === "declined"
-                      ? "You declined this request"
-                      : "Cancelled",
-                  text:
-                    events
-                      .filter((e) => ["decline", "cancel"].includes(e.action))
-                      .slice(-1)[0]?.note || "This request is closed.",
-                };
+              : r.status === "completed"
+                ? {
+                    title: "Report sent",
+                    text: guest
+                      ? "The client downloads the report from the link in their email. The link works for 7 days."
+                      : "The client can open the report in NIDEL.",
+                  }
+                : {
+                    title:
+                      r.status === "declined"
+                        ? "You declined this request"
+                        : "Cancelled",
+                    text:
+                      events
+                        .filter((e) => ["decline", "cancel"].includes(e.action))
+                        .slice(-1)[0]?.note || "This request is closed.",
+                  };
 
-  const primary = actions.includes("start")
+  const primary = actions.includes("guest_accepted")
     ? {
-        label: "Start inspection",
-        icon: Play,
-        onClick: () => startOrReport("start"),
+        label: "Client accepted new time",
+        icon: Check,
+        onClick: () => openForm("guest_accepted"),
       }
-    : actions.includes("deliver")
+    : actions.includes("start")
       ? {
-          label: "Add the report",
-          icon: Upload,
-          onClick: () => startOrReport("report"),
+          label: "Start inspection",
+          icon: Play,
+          onClick: () => startOrReport("start"),
         }
-      : actions.includes("confirm") && r.status === "requested"
+      : actions.includes("deliver")
         ? {
-            label: "Confirm time & fee",
-            icon: Check,
-            onClick: () => openForm("confirm"),
+            label: "Add the report",
+            icon: Upload,
+            onClick: () => startOrReport("report"),
           }
-        : actions.includes("propose") && r.status === "requested"
+        : actions.includes("confirm") && r.status === "requested"
           ? {
-              label: "Propose time & fee",
-              icon: CalendarClock,
-              onClick: () => openForm("propose"),
+              label: "Confirm time & fee",
+              icon: Check,
+              onClick: () => openForm("confirm"),
             }
-          : null;
+          : actions.includes("propose") && r.status === "requested"
+            ? {
+                label: "Propose time & fee",
+                icon: CalendarClock,
+                onClick: () => openForm("propose"),
+              }
+            : null;
 
   const panel = (
     <section className="ir-step" aria-labelledby="ir-step-title">
@@ -338,23 +373,40 @@ export default function InspectorRequest({
             <CalendarClock size={18} aria-hidden="true" /> Change time or fee
           </button>
         )}
-        {actions.includes("propose") && r.status === "confirmed" && (
+        {actions.includes("propose") &&
+          (r.status === "confirmed" || (guest && r.status === "requested")) && (
+            <button
+              className="n-btn is-secondary"
+              disabled={busy}
+              onClick={() => openForm("propose")}
+            >
+              <CalendarClock size={18} aria-hidden="true" />{" "}
+              {guest ? "Suggest a new time" : "Propose a new time or fee"}
+            </button>
+          )}
+        {actions.includes("guest_declined") && (
           <button
             className="n-btn is-secondary"
             disabled={busy}
-            onClick={() => openForm("propose")}
+            onClick={() => openForm("guest_declined")}
           >
-            <CalendarClock size={18} aria-hidden="true" /> Propose a new time or
-            fee
+            Client said no
           </button>
         )}
         {actions.includes("withdraw_proposal") && (
           <button
-            className="n-btn is-secondary"
+            className={"n-btn " + (guest ? "is-ghost" : "is-secondary")}
             disabled={busy}
-            onClick={() => run(() => api.act(r, "withdraw_proposal"))}
+            onClick={() =>
+              run(
+                () => api.act(r, "withdraw_proposal"),
+                guest
+                  ? `Withdrawn. ${firstName} gets an email that nothing has changed.`
+                  : "",
+              )
+            }
           >
-            Withdraw proposal
+            {guest ? "Withdraw suggestion" : "Withdraw proposal"}
           </button>
         )}
         {actions.includes("approve") && (
@@ -483,13 +535,42 @@ export default function InspectorRequest({
                 ? "Change the time or fee"
                 : "Confirm the time and fee"
               : form === "propose"
-                ? "Propose a time and fee"
-                : form === "decline"
-                  ? "Decline this request"
-                  : form === "cancel"
-                    ? "Cancel this inspection"
-                    : "Delete a report"}
+                ? guest
+                  ? "Suggest a new time"
+                  : "Propose a time and fee"
+                : form === "guest_accepted"
+                  ? `Did ${firstName} accept?`
+                  : form === "guest_declined"
+                    ? `${firstName} said no`
+                    : form === "decline"
+                      ? "Decline this request"
+                      : form === "cancel"
+                        ? "Cancel this inspection"
+                        : "Delete a report"}
           </h3>
+          {form === "propose" && guest && (
+            <p className="n-muted">
+              {firstName} gets an email with this time and fee, and replies to
+              you by phone or email. Nothing is booked until you mark their
+              answer here.
+            </p>
+          )}
+          {form === "guest_accepted" && proposal && (
+            <p>
+              Book <strong>{whenLabel(proposal.starts_at, r.timezone)}</strong>{" "}
+              · {money(proposal.price, currency, true)}. {firstName} gets a
+              confirmation email.
+            </p>
+          )}
+          {form === "guest_declined" && (
+            <p className="n-muted">
+              The request goes back to{" "}
+              {r.prior_status === "confirmed"
+                ? `the booked time (${whenLabel(r.starts_at, r.timezone)})`
+                : "new"}
+              . No email is sent. You can then suggest another time.
+            </p>
+          )}
           {(form === "confirm" || form === "propose") && (
             <>
               <p className="n-muted">
@@ -575,14 +656,25 @@ export default function InspectorRequest({
                 ))}
             </div>
           )}
-          {["decline", "cancel", "delete", "propose"].includes(form) && (
+          {[
+            "decline",
+            "cancel",
+            "delete",
+            "propose",
+            "guest_accepted",
+            "guest_declined",
+          ].includes(form) && (
             <Field
               label={
                 form === "delete"
                   ? "Reason (optional, the client sees it)"
                   : form === "propose"
-                    ? "Note (optional)"
-                    : "Reason (the client sees it in the email)"
+                    ? guest
+                      ? `Message to ${firstName} (optional, in the email)`
+                      : "Note (optional)"
+                    : form === "guest_accepted" || form === "guest_declined"
+                      ? "Note for your records (optional, only you see it)"
+                      : "Reason (the client sees it in the email)"
               }
             >
               <textarea
@@ -617,12 +709,18 @@ export default function InspectorRequest({
                     ? "Save & email the client"
                     : "Confirm & email the client"
                   : form === "propose"
-                    ? "Send proposal"
-                    : form === "decline"
-                      ? "Decline request"
-                      : form === "cancel"
-                        ? "Cancel inspection"
-                        : "Delete report"}
+                    ? guest
+                      ? `Send to ${firstName}`
+                      : "Send proposal"
+                    : form === "guest_accepted"
+                      ? "Yes, book it"
+                      : form === "guest_declined"
+                        ? "Mark as declined"
+                        : form === "decline"
+                          ? "Decline request"
+                          : form === "cancel"
+                            ? "Cancel inspection"
+                            : "Delete report"}
             </button>
             <button
               type="button"
@@ -691,6 +789,18 @@ export default function InspectorRequest({
                   : "Not set yet"}
               </dd>
             </div>
+            {proposal && (
+              <div>
+                <dt>Suggested</dt>
+                <dd>
+                  {whenLabel(proposal.starts_at, r.timezone)}
+                  <small>
+                    {money(proposal.price, currency, true)} · waiting for{" "}
+                    {firstName}
+                  </small>
+                </dd>
+              </div>
+            )}
             {r.report_number && (
               <div>
                 <dt>Report no.</dt>

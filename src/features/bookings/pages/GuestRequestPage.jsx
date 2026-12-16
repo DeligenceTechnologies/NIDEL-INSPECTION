@@ -1,12 +1,13 @@
 /*
 THE CLIENT'S INSPECTION PAGE (/r/<token>): the private link in every email to
 a client without an account. Shows where the inspection stands (the progress steps),
-when and where, the fee, the report download (a link that works for 7 days)
+when and where, the fee, a new time the inspector suggested (the client
+answers the inspector by phone or email), the report download (a link that works for 7 days)
 and, after the report, a short rating of the inspector.
 Data: guest_request and save_guest_review (supabase/08-inspector-only.sql).
 */
 import React, { useEffect, useState } from "react";
-import { CircleAlert, Download, Star } from "lucide-react";
+import { CalendarClock, CircleAlert, Download, Mail, Star } from "lucide-react";
 import PublicFrame from "../components/PublicFrame.jsx";
 import ProgressSteps from "../components/ProgressSteps.jsx";
 import { ProfileAvatar, profileApi } from "../components/PublicProfile.jsx";
@@ -174,15 +175,21 @@ export default function GuestRequestPage({
     );
   const first = page.inspectorName.split(" ")[0];
   const when = whenLabel(page.startsAt, page.timezone);
+  const offer = page.status === "proposed" ? page.proposal : null;
   const headline = {
     requested: [
       `Waiting for ${first} to confirm`,
       `You asked for ${when}. ${first} will confirm the time and the fee by email.`,
     ],
-    proposed: [
-      `Waiting for ${first} to confirm`,
-      `${first} will confirm the time and the fee by email.`,
-    ],
+    proposed: offer
+      ? [
+          `${first} suggested a new time`,
+          `Does ${whenLabel(offer.startsAt, page.timezone)} work for you? Let ${first} know.`,
+        ]
+      : [
+          `Waiting for ${first} to confirm`,
+          `${first} will confirm the time and the fee by email.`,
+        ],
     confirmed: [
       `Booked for ${when}`,
       `${first} will meet you at ${page.address}.`,
@@ -233,7 +240,56 @@ export default function GuestRequestPage({
             reportAt: page.reportAt,
             timezone: page.timezone,
           }}
+          waitingText="Your reply"
         />
+        {offer && (
+          <section className="gr-section" aria-labelledby="gr-offer">
+            <h2 id="gr-offer">
+              <CalendarClock size={20} aria-hidden="true" /> Suggested time
+            </h2>
+            <dl className="n-grid">
+              <div>
+                <dt>New time</dt>
+                <dd>
+                  {whenLabel(offer.startsAt, page.timezone)}
+                  <small
+                    className="n-muted"
+                    style={{ display: "block", fontWeight: 500 }}
+                  >
+                    {zoneLabel(page.timezone)}
+                  </small>
+                </dd>
+              </div>
+              <div>
+                <dt>Total fee</dt>
+                <dd>{money(offer.price, page.currency, true)}</dd>
+              </div>
+            </dl>
+            {offer.message && (
+              <p className="n-note">
+                <strong>{first} says:</strong> {offer.message}
+              </p>
+            )}
+            <p>
+              Call or email {first} to say yes, or to ask for another time.
+              Nothing is booked until {first} confirms, and you'll get an email
+              when they do.
+            </p>
+            {offer.inspectorEmail && (
+              <a
+                className="n-btn is-secondary"
+                href={
+                  "mailto:" +
+                  offer.inspectorEmail +
+                  "?subject=" +
+                  encodeURIComponent("Inspection at " + page.address)
+                }
+              >
+                <Mail size={18} aria-hidden="true" /> {offer.inspectorEmail}
+              </a>
+            )}
+          </section>
+        )}
         {page.status === "completed" && (
           <section
             className="gr-section gr-report"

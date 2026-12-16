@@ -291,12 +291,21 @@ export function allowedActions(r, userId) {
   if (![r.client_id, r.inspector_id].includes(userId) || !userId) return [];
   const inspector = r.inspector_id === userId;
   // No client account: the inspector confirms (or changes) the time and fee
-  // directly; there is nobody to approve a proposal.
+  // directly, or suggests a new time ("propose"). The client answers the
+  // inspector by phone or email, and the inspector records the answer
+  // ("guest_accepted" / "guest_declined").
   if (isGuest(r)) {
     if (!inspector) return [];
-    if (r.status === "requested") return ["confirm", "decline"];
-    if (r.status === "confirmed") return ["start", "confirm", "cancel"];
-    if (r.status === "proposed") return ["withdraw_proposal", "cancel"];
+    if (r.status === "requested") return ["confirm", "propose", "decline"];
+    if (r.status === "confirmed")
+      return ["start", "confirm", "propose", "cancel"];
+    if (r.status === "proposed")
+      return [
+        "guest_accepted",
+        "guest_declined",
+        "withdraw_proposal",
+        "cancel",
+      ];
     if (r.status === "in_progress") return ["deliver"];
     if (
       r.status === "completed" &&
@@ -426,6 +435,8 @@ const EVENT_NAMES = {
   approve: "accepted the proposal",
   reject_proposal: "declined the proposal",
   withdraw_proposal: "withdrew the proposal",
+  guest_accepted: "marked the new time as accepted by the client",
+  guest_declined: "marked the new time as declined by the client",
   decline: "declined the request",
   cancel: "cancelled the inspection",
   start: "started the inspection",
@@ -530,7 +541,7 @@ export function progressFor(r, events = []) {
       key: "confirmed",
       label: "Confirmed",
       done: confirmed,
-      at: r.confirmedAt || first(["confirm", "approve"]),
+      at: r.confirmedAt || first(["confirm", "approve", "guest_accepted"]),
     },
     {
       key: "inspected",
@@ -551,6 +562,8 @@ export function progressFor(r, events = []) {
   return {
     steps,
     closed: ["declined", "cancelled"].includes(r.status) ? r.status : "",
+    // A new time was suggested and the client hasn't answered yet.
+    waiting: r.status === "proposed",
   };
 }
 

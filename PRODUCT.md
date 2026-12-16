@@ -30,7 +30,7 @@ The inspector's own booking link, not a marketplace. Clients book a named inspec
 
 - Stack: React 19 + Vite PWA, Supabase (auth, Postgres with permission-checked functions, private storage), Resend through pg_net, hosted on Vercel.
 - Inspector-only accounts. Client accounts, the client dashboard, inspector search and client star ratings inside the app are switched off; their code is kept and marked `CLIENT-OFF`.
-- Bookings: anyone can send the form (no login, no captcha). The inspector confirms the time and price directly; the client is told by email.
+- Bookings: anyone can send the form (no login, no captcha). The inspector confirms the time and price directly; the client is told by email. If the asked time doesn't work, the inspector suggests a new time and fee instead: the client gets an email and answers the inspector by phone or email, and the inspector marks the answer ("Client accepted new time" books it and emails the client; "Client said no" goes back to the request).
 - Reports reach the client by email with a private download link that lasts 7 days.
 - Reviews: after the report, the client gets an email link to rate the inspector.
 - Canada and the USA: country, province or state, postal or ZIP code, CAD or USD, local time zones.

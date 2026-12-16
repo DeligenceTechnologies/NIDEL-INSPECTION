@@ -297,6 +297,86 @@ end $$;
 revoke all on function public.confirm_guest_inspection(uuid,integer,timestamptz,timestamptz,numeric,text) from public,anon;
 grant execute on function public.confirm_guest_inspection(uuid,integer,timestamptz,timestamptz,numeric,text) to authenticated;
 
+-- 4b. Suggest a new time (16 Dec 2026). When the asked time doesn't work, the inspector suggests
+-- another time and fee instead of confirming. The client gets an email and answers the inspector by
+-- phone or email (they have no account); the inspector then records the answer:
+-- accepted -> the new time is booked and the client gets the "confirmed" email;
+-- declined -> the request goes back to where it was (new or booked), no email.
+-- Nothing is reserved while the client decides; the slot is checked again when it is accepted.
+create or replace function public.propose_guest_time(request uuid, expected_version integer, beginning timestamptz,
+  ending timestamptz, quote numeric, note_text text default '')
+returns public.inspection_requests language plpgsql security definer set search_path='' as $$
+declare r public.inspection_requests; who uuid:=auth.uid(); message text:=trim(coalesce(note_text,''));
+begin
+ if who is null then raise exception 'Sign in to continue'; end if;
+ if not exists(select 1 from public.inspection_requests x where x.id=request and x.inspector_id=who) then raise exception 'Request unavailable'; end if;
+ perform pg_advisory_xact_lock(hashtextextended(who::text,0));
+ select * into r from public.inspection_requests x where x.id=request for update;
+ if r.version is distinct from expected_version then raise exception 'This request changed. Refresh before trying again'; end if;
+ if r.client_id is not null then raise exception 'This client has an account: send them a proposal instead'; end if;
+ if r.status not in('requested','confirmed') then raise exception 'You can suggest a new time only before the inspection starts'; end if;
+ if beginning is null or ending is null or ending<=beginning or quote is null or quote<0 or quote>1000000 or quote='NaN'::numeric then
+   raise exception 'Enter the time and the total fee';
+ end if;
+ if beginning<now() then raise exception 'Choose a time in the future'; end if;
+ if length(message)>2000 then raise exception 'Keep the note within 2000 characters'; end if;
+ if coalesce(r.details->>'deadline','')<>'' and (ending at time zone r.timezone)::date>(r.details->>'deadline')::date then
+   raise exception 'This time is after the client''s deadline (%)',r.details->>'deadline';
+ end if;
+ perform public.check_inspection_slot(who,beginning,ending,r.id);
+ update public.inspection_requests x set status='proposed',prior_status=r.status,proposed_by=who,
+   proposal=jsonb_build_object('starts_at',beginning,'ends_at',ending,'price',round(quote,2),'message',message,
+     'asked_at',r.starts_at,'sent_at',now()),
+   version=x.version+1,updated_at=now()
+ where x.id=r.id returning * into r;
+ insert into public.inspection_events(request_id,actor_id,action,note)
+ values(r.id,who,'propose',concat('Suggested ',
+   to_char(beginning at time zone r.timezone,'Dy FMDD Mon YYYY, FMHH12:MI AM'),
+   '. Total ',r.currency,' ',to_char(round(quote,2),'FM999,999,990.00'),'.',
+   case when message<>'' then ' '||message else '' end));
+ return r;
+end $$;
+revoke all on function public.propose_guest_time(uuid,integer,timestamptz,timestamptz,numeric,text) from public,anon;
+grant execute on function public.propose_guest_time(uuid,integer,timestamptz,timestamptz,numeric,text) to authenticated;
+
+create or replace function public.answer_guest_proposal(request uuid, expected_version integer, accepted boolean, note_text text default '')
+returns public.inspection_requests language plpgsql security definer set search_path='' as $$
+declare r public.inspection_requests; who uuid:=auth.uid(); was text; beginning timestamptz; ending timestamptz;
+begin
+ if who is null then raise exception 'Sign in to continue'; end if;
+ if not exists(select 1 from public.inspection_requests x where x.id=request and x.inspector_id=who) then raise exception 'Request unavailable'; end if;
+ perform pg_advisory_xact_lock(hashtextextended(who::text,0));
+ select * into r from public.inspection_requests x where x.id=request for update;
+ if r.version is distinct from expected_version then raise exception 'This request changed. Refresh before trying again'; end if;
+ if r.client_id is not null then raise exception 'This client has an account: they answer in NIDEL'; end if;
+ if r.status<>'proposed' or r.proposal is null then raise exception 'There is no suggested time waiting for an answer'; end if;
+ if accepted is null then raise exception 'Choose whether the client accepted'; end if;
+ if length(coalesce(note_text,''))>2000 then raise exception 'Keep the note within 2000 characters'; end if;
+ beginning:=(r.proposal->>'starts_at')::timestamptz; ending:=(r.proposal->>'ends_at')::timestamptz;
+ was:=concat(to_char(beginning at time zone r.timezone,'Dy FMDD Mon YYYY, FMHH12:MI AM'),
+   ', total ',r.currency,' ',to_char((r.proposal->>'price')::numeric,'FM999,999,990.00'));
+ if accepted then
+   if beginning<now() then raise exception 'The suggested time has passed. Suggest a new time instead'; end if;
+   perform public.check_inspection_slot(who,beginning,ending,r.id);
+   update public.inspection_requests x set status='confirmed',starts_at=beginning,ends_at=ending,
+     price=(r.proposal->>'price')::numeric,proposal=null,proposed_by=null,prior_status=null,version=x.version+1,updated_at=now()
+   where x.id=r.id returning * into r;
+   insert into public.inspection_events(request_id,actor_id,action,note)
+   values(r.id,who,'guest_accepted',concat('Booked for ',was,'.',
+     case when trim(coalesce(note_text,''))<>'' then ' '||trim(note_text) else '' end));
+ else
+   update public.inspection_requests x set status=coalesce(r.prior_status,'requested'),proposal=null,proposed_by=null,prior_status=null,
+     version=x.version+1,updated_at=now()
+   where x.id=r.id returning * into r;
+   insert into public.inspection_events(request_id,actor_id,action,note)
+   values(r.id,who,'guest_declined',concat('Not ',was,'.',
+     case when trim(coalesce(note_text,''))<>'' then ' '||trim(note_text) else '' end));
+ end if;
+ return r;
+end $$;
+revoke all on function public.answer_guest_proposal(uuid,integer,boolean,text) from public,anon;
+grant execute on function public.answer_guest_proposal(uuid,integer,boolean,text) to authenticated;
+
 -- ---------------------------------------------------------------------------------------------
 -- 5. The client's private page (/r/<token>): stages, report download and review
 -- ---------------------------------------------------------------------------------------------
@@ -318,7 +398,11 @@ begin
   'startsAt',r.starts_at,'endsAt',r.ends_at,'timezone',r.timezone,'price',r.price,'currency',r.currency,
   'reportNumber',to_jsonb(r)->>'report_number',
   'requestedAt',r.created_at,
-  'confirmedAt',(select min(e.created_at) from public.inspection_events e where e.request_id=r.id and e.action in('confirm','approve')),
+  'confirmedAt',(select min(e.created_at) from public.inspection_events e where e.request_id=r.id and e.action in('confirm','approve','guest_accepted')),
+  'proposal',case when r.status='proposed' and r.proposal is not null then jsonb_build_object(
+     'startsAt',r.proposal->'starts_at','endsAt',r.proposal->'ends_at','price',r.proposal->'price',
+     'message',nullif(r.proposal->>'message',''),'sentAt',r.proposal->'sent_at',
+     'inspectorEmail',(select u.email from auth.users u where u.id=r.inspector_id)) end,
   'startedAt',r.started_at,'reportAt',r.report_delivered_at,
   'closedNote',(select e.note from public.inspection_events e where e.request_id=r.id and e.action in('decline','cancel') order by e.id desc limit 1),
   'reports',(select coalesce(jsonb_object_agg(k,jsonb_build_object('url',x->'url','expires',x->'expires')),'{}'::jsonb)
@@ -467,7 +551,12 @@ begin
     perform public.queue_email_alert(r,new.id,r.inspector_id,'request_new','bookings');
     if r.client_id is null then perform public.queue_email_alert(r,new.id,null,'request_sent','bookings'); end if;
   when 'propose' then perform public.queue_email_alert(r,new.id,other,'proposal','bookings',jsonb_build_object(
-    'proposedStart',r.proposal->>'starts_at','proposedEnd',r.proposal->>'ends_at','price',r.proposal->'price'));
+    'proposedStart',r.proposal->>'starts_at','proposedEnd',r.proposal->>'ends_at','price',r.proposal->'price',
+    'message',left(coalesce(r.proposal->>'message',''),600),
+    'inspectorEmail',(select u.email from auth.users u where u.id=r.inspector_id)));
+  -- The inspector recorded that a client without an account accepted the suggested time.
+  when 'guest_accepted' then
+    if r.client_id is null then perform public.queue_email_alert(r,new.id,null,'confirmed','bookings',jsonb_build_object('price',r.price)); end if;
   when 'approve' then
     perform public.queue_email_alert(r,new.id,r.client_id,'confirmed','bookings',jsonb_build_object('price',r.price));
     perform public.queue_email_alert(r,new.id,r.inspector_id,'confirmed','bookings',jsonb_build_object('price',r.price));
@@ -528,6 +617,7 @@ declare
  other text; first_other text; place text; at_time text; report text; fee text; reason text;
  subject text; heading text; button_text text; lines text[]; note text;
  group_name text; site text; button_link text; turn_off text; brand text; footer text;
+ show_button boolean; button_html text:=''; button_line text:='';
  details text[]:='{}'; detail_html text:=''; detail_text text:=''; line_html text:=''; html text; body text; i integer;
 begin
  other:=coalesce(nullif(d->>'otherName',''),case when to_client then 'Your inspector' else 'Your client' end);
@@ -551,11 +641,27 @@ begin
      'You asked for '||at_time||'. '||first_other||' will confirm the time and the fee, and we''ll email you as soon as they do.'];
    button_text:='View your request';
   when 'proposal' then
+   if guest then
+     -- A client without an account answers the inspector directly; the inspector records the answer.
+     subject:=first_other||' suggested a new time for your inspection';
+     heading:=first_other||' suggested a new time';
+     lines:=array[
+       first_other||' can''t make '||coalesce(nullif(at_time,''),'the time you asked for')||'. Instead, they suggest '
+         ||coalesce(nullif(public.email_alert_when(d->>'proposedStart',d->>'timezone'),''),'a new time')
+         ||' for the inspection at '||place||case when fee<>'' then ', total fee '||fee else '' end||'.',
+       case when coalesce(d->>'message','')<>'' then first_other||' says: "'||(d->>'message')||'"' else '' end,
+       'Does this work for you? Call or email '||first_other
+         ||case when coalesce(d->>'inspectorEmail','')<>'' then ' at '||(d->>'inspectorEmail') else '' end
+         ||' to say yes or to ask for another time. Nothing is booked until '||first_other||' confirms.'];
+     at_time:=public.email_alert_when(d->>'proposedStart',d->>'timezone');
+     button_text:='View your request';
+   else
    subject:=other||' proposed a time and fee'; heading:='A new proposal is waiting for you';
    lines:=array[other||' proposed '||coalesce(nullif(public.email_alert_when(d->>'proposedStart',d->>'timezone'),''),'a new time')
        ||' for the inspection at '||place||case when fee<>'' then ', total '||fee else '' end||'.',
      'Accept or decline it in NIDEL. The appointment is reserved only after it is accepted.'];
    button_text:='Review the proposal';
+   end if;
   when 'confirmed' then
    subject:='Inspection confirmed: '||coalesce(nullif(at_time,''),place); heading:='Your inspection is confirmed';
    lines:=array[case when to_client then 'Your inspection at '||place||' with '||other||' is confirmed for '||at_time||'.'
@@ -591,7 +697,7 @@ begin
   when 'report_ready' then
    subject:='Your '||report||' inspection report is ready'; heading:='Your report is ready';
    lines:=case when guest then array[other||' sent the '||report||' report for '||place||'.',
-       'Download it from your inspection page. The download link works for 7 days, so save a copy.']
+       'Use the button below to download it. The link works for 7 days, so save a copy.']
      else array[other||' delivered the '||report||' report for '||place||'.',
        'Open it in NIDEL. Reports are never sent by email, to keep them private.'] end;
    button_text:=case when guest then 'Download your report' else 'Open your report' end;
@@ -638,6 +744,8 @@ begin
   else return null;
  end case;
  if d ? 'test' then subject:='Test: '||subject; end if;
+ -- Only the report emails (and the rating email, which needs a link to rate) carry a button.
+ show_button:=a.kind in ('report_ready','review_request') or (a.kind='report_updated' and coalesce(d->>'removed','')<>'true');
 
  select coalesce(array_agg(regexp_replace(l,'([ap]\.m\.)\.','\1','g') order by n),'{}') into lines
  from unnest(lines) with ordinality u(l,n) where coalesce(l,'')<>'';
@@ -656,7 +764,7 @@ begin
 
  details:=array[
    'Property',concat_ws(', ',nullif(d->>'address',''),nullif(d->>'city','')),
-   'Appointment',at_time,
+   case when a.kind='proposal' and guest then 'Suggested time' else 'Appointment' end,at_time,
    case when to_client then 'Inspector' else 'Client' end,coalesce(d->>'otherName',''),
    'Report no.',coalesce(d->>'reportNumber','')];
  for i in 1..4 loop
@@ -667,6 +775,10 @@ begin
      detail_text:=detail_text||details[i*2-1]||': '||details[i*2]||chr(10);
    end if;
  end loop;
+ if show_button then
+   button_html:='<a href="'||public.email_alert_escape(button_link)||'" style="display:inline-block;background:#047857;color:#ffffff;text-decoration:none;font-size:16px;font-weight:bold;padding:13px 22px;border-radius:10px;">'||public.email_alert_escape(button_text)||'</a>';
+   button_line:=button_text||': '||button_link||chr(10)||chr(10);
+ end if;
  for i in 1..coalesce(array_length(lines,1),0) loop
    line_html:=line_html||'<p style="margin:0 0 12px;font-size:16px;line-height:1.55;color:#44403c;">'||public.email_alert_escape(lines[i])||'</p>';
  end loop;
@@ -683,8 +795,8 @@ begin
   ||line_html||chr(10)
   ||'</td></tr>'||chr(10)
   ||case when detail_html<>'' then '<tr><td style="padding:4px 24px 8px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e7e5e4;border-top:0;border-collapse:collapse;">'||detail_html||'</table></td></tr>' else '' end||chr(10)
-  ||'<tr><td style="padding:18px 24px 26px;"><a href="'||public.email_alert_escape(button_link)||'" style="display:inline-block;background:#047857;color:#ffffff;text-decoration:none;font-size:16px;font-weight:bold;padding:13px 22px;border-radius:10px;">'||public.email_alert_escape(button_text)||'</a>'||chr(10)
-  ||'<p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#6b6560;">'||public.email_alert_escape(note)||'</p></td></tr>'||chr(10)
+  ||'<tr><td style="padding:'||case when show_button then '18px' else '6px' end||' 24px 26px;">'||button_html||chr(10)
+  ||'<p style="margin:'||case when show_button then '16px' else '0' end||' 0 0;font-size:13px;line-height:1.6;color:#6b6560;">'||public.email_alert_escape(note)||'</p></td></tr>'||chr(10)
   ||'</table>'||chr(10)
   ||'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;"><tr><td style="padding:16px 24px;font-size:12px;line-height:1.7;color:#6b6560;text-align:center;">'||chr(10)
   ||'You get this email because of an inspection booked with '||public.email_alert_escape(brand)||'. <a href="'||public.email_alert_escape(turn_off)||'" style="color:#047857;">Turn off '||public.email_alert_escape(group_name)||'</a>.<br>'||chr(10)
@@ -695,7 +807,7 @@ begin
  body:='Hi '||coalesce(nullif(d->>'name',''),'there')||','||chr(10)||chr(10)||heading||chr(10)||chr(10)
   ||coalesce(array_to_string(lines,chr(10))||chr(10),'')||chr(10)
   ||detail_text||chr(10)
-  ||button_text||': '||button_link||chr(10)||chr(10)
+  ||button_line
   ||note||chr(10)||chr(10)
   ||'Turn off '||group_name||': '||turn_off||chr(10)
   ||footer;
@@ -783,6 +895,7 @@ begin
  if exists(select 1 from information_schema.columns where table_schema='public' and table_name='inspection_requests'
    and column_name='client_id' and is_nullable='NO') then return 'client_id still required: run this file again'; end if;
  if not exists(select 1 from pg_policies where policyname='guest_attachment_upload') then return 'guest file upload rule missing: run this file again'; end if;
+ if to_regprocedure('public.answer_guest_proposal(uuid,integer,boolean,text)') is null then return 'suggest-a-new-time step missing: run this file again'; end if;
  return 'ready';
 end $$;
 revoke all on function public.inspector_only_ready() from public,anon,authenticated;
