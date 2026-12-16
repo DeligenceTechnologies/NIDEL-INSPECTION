@@ -169,7 +169,7 @@
   gap: 16px;
   align-items: flex-start;
 }
-.ip-photo-row > div {
+.ip-photo-row > div:not(.ip-avatar) {
   display: grid;
   gap: 8px;
   justify-items: start;
