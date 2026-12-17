@@ -290,6 +290,14 @@ search for `CLIENT-OFF`.
 | [`src/assets/fonts/README.md`](src/assets/fonts/README.md) | Which fonts are used and their licences |
 | `supabase/*.sql` | Each file starts with what it adds, the order to run it in, and setup steps |
 
+### Project links
+
+| Link | Contents |
+|---|---|
+| [Invoice Project folder](https://drive.google.com/file/d/1zcFsEOsN69xHQf0O8Tk3fjDE1ZEhenKg/view?usp=sharing) | Project files on Google Drive |
+| [NIDEL Inspect demo video](https://drive.google.com/file/d/1OtC97-IBCjeYIVWNnATY1diTVJR-i4c4/view?usp=sharing) | Walkthrough of the app |
+| [NIDEL project overview doc](https://drive.google.com/file/d/1gRHEKby20XZASW4f9-KhyqIxIWDjjKZX/view?usp=sharing) | Project overview document |
+
 ## Ownership
 
 Developed by **Deligence Technologies**. This is private and proprietary software. All rights
